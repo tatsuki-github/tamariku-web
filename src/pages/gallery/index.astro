@@ -1,0 +1,66 @@
+---
+import { Image } from "emdash/ui";
+import Base from "../../layouts/Base.astro";
+import { fetchGalleriesList } from "../../data/cms";
+import { groupByYearDesc } from "../../domain/results";
+
+const galleries = await fetchGalleriesList(Astro.cache);
+const yearGroups = groupByYearDesc(galleries);
+---
+
+<Base
+	title="ギャラリー"
+	description="玉名市陸上競技協会の大会写真アーカイブ一覧。"
+>
+	<div class="page-header">
+		<h1 class="page-title">ギャラリー</h1>
+		<p class="page-lead">各大会の競技写真をご覧いただけます。</p>
+	</div>
+
+	<div class="notice-box">
+		<strong>写真のご利用について：</strong>
+		掲載写真の保存は自由ですが、SNS等での公開によるトラブルについて当協会は責任を負いかねます。あらかじめご了承ください。
+	</div>
+
+	{
+		yearGroups.length === 0 ? (
+			<div class="notice-box">ギャラリーはまだ登録されていません。</div>
+		) : (
+			yearGroups.map((group) => (
+				<section aria-labelledby={`gallery-year-${group.year}`}>
+					<h2 id={`gallery-year-${group.year}`} class="section-heading">
+						{group.year}年
+					</h2>
+					<div class="card-grid">
+						{group.items.map((item) => (
+							<article class="card">
+								{item.coverImage?.src && (
+									<div class="gallery-thumb">
+										<Image image={item.coverImage} />
+									</div>
+								)}
+								<h3 class="card-title">{item.title}</h3>
+								{item.photoCountLabel && <div class="card-meta">{item.photoCountLabel}</div>}
+								{item.notes && <p style="margin: 0; font-size: 0.9rem;">{item.notes}</p>}
+								<div class="card-actions">
+									<a href={`/gallery/${item.slug}`} class="btn btn-primary">
+										写真を見る
+									</a>
+								</div>
+							</article>
+						))}
+					</div>
+				</section>
+			))
+		)
+	}
+</Base>
+
+<style>
+	.gallery-thumb {
+		border-radius: 8px;
+		overflow: hidden;
+		aspect-ratio: 16 / 9;
+		background: var(--color-surface);
+	}
+</style>

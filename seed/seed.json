@@ -1,0 +1,636 @@
+{
+	"$schema": "https://emdashcms.com/seed.schema.json",
+	"version": "1",
+	"meta": {
+		"name": "玉名市陸上競技協会",
+		"description": "熊本県玉名市陸上競技協会 公式情報ポータル",
+		"author": "玉名市陸上競技協会"
+	},
+	"settings": {
+		"title": "玉名市陸上競技協会",
+		"tagline": "陸上競技を ここ 玉名市から 盛り上げたい！！ 選手として頑張る皆様を 全力でサポート致します。"
+	},
+	"collections": [
+		{
+			"slug": "news",
+			"label": "新着情報",
+			"labelSingular": "新着情報",
+			"urlPattern": "/events",
+			"supports": ["drafts", "revisions", "preview", "search"],
+			"fields": [
+				{
+					"slug": "title",
+					"label": "タイトル",
+					"type": "string",
+					"required": true,
+					"searchable": true
+				},
+				{
+					"slug": "published_date",
+					"label": "掲載日（YYYY.MM.DD）",
+					"type": "string",
+					"required": true
+				},
+				{
+					"slug": "category_label",
+					"label": "種別",
+					"type": "string"
+				},
+				{
+					"slug": "link_url",
+					"label": "リンク先URL",
+					"type": "string"
+				}
+			]
+		},
+		{
+			"slug": "events",
+			"label": "大会申し込み＆お知らせ",
+			"labelSingular": "大会案内",
+			"urlPattern": "/events",
+			"supports": ["drafts", "revisions", "preview", "search", "seo"],
+			"fields": [
+				{
+					"slug": "title",
+					"label": "大会・選考会名",
+					"type": "string",
+					"required": true,
+					"searchable": true
+				},
+				{
+					"slug": "event_date",
+					"label": "期日",
+					"type": "string",
+					"required": true
+				},
+				{
+					"slug": "venue",
+					"label": "会場",
+					"type": "string",
+					"required": true
+				},
+				{
+					"slug": "details",
+					"label": "詳細・競技時間",
+					"type": "text",
+					"searchable": true
+				},
+				{
+					"slug": "entry_form_url",
+					"label": "申し込みフォームURL",
+					"type": "url"
+				},
+				{
+					"slug": "guideline_pdf_url",
+					"label": "要項・基準PDF URL",
+					"type": "url"
+				},
+				{
+					"slug": "content",
+					"label": "補足本文",
+					"type": "portableText",
+					"searchable": true
+				}
+			]
+		},
+		{
+			"slug": "results",
+			"label": "大会結果",
+			"labelSingular": "大会結果",
+			"urlPattern": "/results/{slug}",
+			"supports": ["drafts", "revisions", "preview", "search", "seo"],
+			"fields": [
+				{
+					"slug": "title",
+					"label": "大会名",
+					"type": "string",
+					"required": true,
+					"searchable": true
+				},
+				{
+					"slug": "year",
+					"label": "開催年",
+					"type": "integer",
+					"required": true
+				},
+				{
+					"slug": "event_date",
+					"label": "開催日",
+					"type": "string"
+				},
+				{
+					"slug": "summary",
+					"label": "概要",
+					"type": "text"
+				},
+				{
+					"slug": "pdf_url",
+					"label": "結果PDF URL（外部リンク時）",
+					"type": "url"
+				},
+				{
+					"slug": "content",
+					"label": "結果詳細・画像",
+					"type": "portableText",
+					"searchable": true
+				}
+			]
+		},
+		{
+			"slug": "galleries",
+			"label": "ギャラリー",
+			"labelSingular": "ギャラリー",
+			"urlPattern": "/gallery/{slug}",
+			"supports": ["drafts", "revisions", "preview", "search", "seo"],
+			"fields": [
+				{
+					"slug": "title",
+					"label": "大会・イベント名",
+					"type": "string",
+					"required": true,
+					"searchable": true
+				},
+				{
+					"slug": "year",
+					"label": "開催年",
+					"type": "integer",
+					"required": true
+				},
+				{
+					"slug": "cover_image",
+					"label": "カバー画像",
+					"type": "image"
+				},
+				{
+					"slug": "photo_count_label",
+					"label": "写真枚数メモ",
+					"type": "string"
+				},
+				{
+					"slug": "notes",
+					"label": "説明",
+					"type": "text"
+				},
+				{
+					"slug": "content",
+					"label": "写真一覧",
+					"type": "portableText"
+				}
+			]
+		},
+		{
+			"slug": "practices",
+			"label": "練習会",
+			"labelSingular": "練習会",
+			"urlPattern": "/practice",
+			"supports": ["drafts", "revisions", "preview", "search"],
+			"fields": [
+				{
+					"slug": "title",
+					"label": "練習会名",
+					"type": "string",
+					"required": true,
+					"searchable": true
+				},
+				{
+					"slug": "schedule_text",
+					"label": "日時",
+					"type": "string",
+					"required": true
+				},
+				{
+					"slug": "venue",
+					"label": "集合場所・会場",
+					"type": "string",
+					"required": true
+				},
+				{
+					"slug": "fee_text",
+					"label": "参加費",
+					"type": "string"
+				},
+				{
+					"slug": "deadline",
+					"label": "申込締切",
+					"type": "string"
+				},
+				{
+					"slug": "individual_form_url",
+					"label": "個人申込フォームURL",
+					"type": "url"
+				},
+				{
+					"slug": "group_sheet_url",
+					"label": "団体申込シートURL",
+					"type": "url"
+				},
+				{
+					"slug": "content",
+					"label": "案内詳細",
+					"type": "portableText",
+					"searchable": true
+				}
+			]
+		},
+		{
+			"slug": "schedules",
+			"label": "スケジュール",
+			"labelSingular": "スケジュール",
+			"urlPattern": "/schedule",
+			"supports": ["drafts", "revisions", "preview"],
+			"fields": [
+				{
+					"slug": "fiscal_year",
+					"label": "年度",
+					"type": "integer",
+					"required": true
+				},
+				{
+					"slug": "date_label",
+					"label": "月日・日程",
+					"type": "string",
+					"required": true
+				},
+				{
+					"slug": "title",
+					"label": "大会・行事名",
+					"type": "string",
+					"required": true
+				},
+				{
+					"slug": "venue",
+					"label": "会場",
+					"type": "string"
+				},
+				{
+					"slug": "note",
+					"label": "備考",
+					"type": "string"
+				},
+				{
+					"slug": "sort_order",
+					"label": "表示順",
+					"type": "integer",
+					"required": true
+				}
+			]
+		},
+		{
+			"slug": "pages",
+			"label": "固定ページ",
+			"labelSingular": "固定ページ",
+			"urlPattern": "/{slug}",
+			"supports": ["drafts", "revisions", "preview", "search", "seo"],
+			"fields": [
+				{
+					"slug": "title",
+					"label": "タイトル",
+					"type": "string",
+					"required": true,
+					"searchable": true
+				},
+				{
+					"slug": "content",
+					"label": "本文",
+					"type": "portableText",
+					"searchable": true
+				}
+			]
+		}
+	],
+	"menus": [
+		{
+			"name": "primary",
+			"label": "メインナビゲーション",
+			"items": [
+				{ "type": "custom", "label": "ホーム", "url": "/" },
+				{ "type": "custom", "label": "大会申し込み＆お知らせ", "url": "/events" },
+				{ "type": "custom", "label": "大会結果", "url": "/results" },
+				{ "type": "custom", "label": "ギャラリー", "url": "/gallery" },
+				{ "type": "custom", "label": "練習会", "url": "/practice" },
+				{ "type": "custom", "label": "スケジュール", "url": "/schedule" },
+				{ "type": "custom", "label": "お問い合わせ", "url": "/contact" }
+			]
+		}
+	],
+	"content": {
+		"news": [
+			{
+				"id": "news-2026-10-29",
+				"slug": "tamana-marathon-49-entry",
+				"status": "published",
+				"data": {
+					"title": "『第49回玉名市民マラソン大会』申し込み開始",
+					"published_date": "2026.10.29.",
+					"category_label": "大会案内",
+					"link_url": "/events"
+				}
+			},
+			{
+				"id": "news-2026-10-15",
+				"slug": "kumanichi-ekiden-selection",
+				"status": "published",
+				"data": {
+					"title": "『郡市対抗熊日駅伝』選手(男女)選考要項掲載",
+					"published_date": "2026.10.15.",
+					"category_label": "選考会",
+					"link_url": "/events"
+				}
+			},
+			{
+				"id": "news-2026-03-18",
+				"slug": "kanakuri-ekiden-54-result",
+				"status": "published",
+				"data": {
+					"title": "『第54回金栗駅伝大会』大会結果掲載",
+					"published_date": "2026.03.18.",
+					"category_label": "大会結果",
+					"link_url": "/results"
+				}
+			},
+			{
+				"id": "news-2025-12-01",
+				"slug": "tamana-marathon-48-result",
+				"status": "published",
+				"data": {
+					"title": "『第48回玉名市民マラソン大会』大会結果掲載",
+					"published_date": "2025.12.01.",
+					"category_label": "大会結果",
+					"link_url": "/results"
+				}
+			},
+			{
+				"id": "news-2025-08-20",
+				"slug": "kenmin-taiikusai-practice",
+				"status": "published",
+				"data": {
+					"title": "県民体育祭強化練習会日程掲載",
+					"published_date": "2025.08.20.",
+					"category_label": "練習会",
+					"link_url": "/practice"
+				}
+			},
+			{
+				"id": "news-2025-08-07",
+				"slug": "tamana-champ-47-gallery",
+				"status": "published",
+				"data": {
+					"title": "『第４７回玉名陸上競技選手権大会』写真掲載",
+					"published_date": "2025.08.07.",
+					"category_label": "ギャラリー",
+					"link_url": "/gallery"
+				}
+			},
+			{
+				"id": "news-2025-08-05",
+				"slug": "tamana-champ-47-result",
+				"status": "published",
+				"data": {
+					"title": "『第４７回玉名陸上競技選手権大会』大会結果を掲載",
+					"published_date": "2025.08.05.",
+					"category_label": "大会結果",
+					"link_url": "/results"
+				}
+			},
+			{
+				"id": "news-2025-03-11",
+				"slug": "kanakuri-ekiden-53-gallery",
+				"status": "published",
+				"data": {
+					"title": "『第５３回金栗駅伝大会』写真を掲載",
+					"published_date": "2025.03.11.",
+					"category_label": "ギャラリー",
+					"link_url": "/gallery"
+				}
+			},
+			{
+				"id": "news-2025-03-10",
+				"slug": "kanakuri-ekiden-53-result",
+				"status": "published",
+				"data": {
+					"title": "『第５３回金栗駅伝大会』結果を掲載",
+					"published_date": "2025.03.10.",
+					"category_label": "大会結果",
+					"link_url": "/results"
+				}
+			}
+		],
+		"events": [
+			{
+				"id": "event-yearend-selection-2026",
+				"slug": "tamana-yearend-selection-2026",
+				"status": "published",
+				"data": {
+					"title": "玉名市年末選考会（郡市対抗熊日駅伝 第二次選考）",
+					"event_date": "令和8年12月30日（水）",
+					"venue": "おおはまふれあいセンター ／ 玉名いだてんマラソンコース",
+					"details": "種目別競技時間：中1男女 3km、中学生男女 4km、高校・一般男子 7km。集合時間・受付詳細は申込フォームをご確認ください。",
+					"entry_form_url": "https://docs.google.com/forms/d/e/1FAIpQLSc2n0245NcRh1XPdVxsE7DJnscx3kA98M7mV3kZWS7F-31Sig/viewform?usp=header",
+					"guideline_pdf_url": "https://drive.google.com/file/d/14ZoLh5wT3pvyzrV-JjLwqKDVizjXTlsg/view?usp=drive_link"
+				}
+			}
+		],
+		"results": [
+			{
+				"id": "result-kanakuri-2026",
+				"slug": "kanakuri-ekiden-2026",
+				"status": "published",
+				"data": {
+					"title": "第54回金栗駅伝大会",
+					"year": 2026,
+					"event_date": "2026年3月",
+					"summary": "第54回金栗駅伝大会の公式結果です。管理画面から結果画像・PDFを追加できます。"
+				}
+			},
+			{
+				"id": "result-marathon-2025",
+				"slug": "tamana-marathon-2025",
+				"status": "published",
+				"data": {
+					"title": "第48回玉名市民マラソン大会",
+					"year": 2025,
+					"event_date": "2025年11月",
+					"summary": "第48回玉名市民マラソン大会の大会結果です。"
+				}
+			},
+			{
+				"id": "result-champ-2025",
+				"slug": "tamana-championship-2025",
+				"status": "published",
+				"data": {
+					"title": "第47回玉名陸上競技選手権大会",
+					"year": 2025,
+					"event_date": "2025年8月",
+					"summary": "第47回玉名陸上競技選手権大会の大会結果です。"
+				}
+			},
+			{
+				"id": "result-kanakuri-2025",
+				"slug": "kanakuri-ekiden-2025",
+				"status": "published",
+				"data": {
+					"title": "第53回金栗駅伝大会",
+					"year": 2025,
+					"event_date": "2025年3月",
+					"summary": "第53回金栗駅伝大会の大会結果です。"
+				}
+			}
+		],
+		"galleries": [
+			{
+				"id": "gallery-champ-2025",
+				"slug": "tamana-championship-2025-photos",
+				"status": "published",
+				"data": {
+					"title": "第47回玉名陸上競技選手権大会",
+					"year": 2025,
+					"photo_count_label": "96枚（R2メディアへ順次アップロード対応）",
+					"notes": "写真の保存は自由ですが、SNS等での公開によるトラブルについて当協会は責任を負いかねます。"
+				}
+			},
+			{
+				"id": "gallery-kanakuri-2025",
+				"slug": "kanakuri-ekiden-2025-photos",
+				"status": "published",
+				"data": {
+					"title": "第53回金栗駅伝大会",
+					"year": 2025,
+					"notes": "大会当日の力走シーンを掲載しています。"
+				}
+			},
+			{
+				"id": "gallery-champ-2024",
+				"slug": "tamana-championship-2024-photos",
+				"status": "published",
+				"data": {
+					"title": "第46回玉名陸上競技選手権大会",
+					"year": 2024
+				}
+			},
+			{
+				"id": "gallery-champ-2023",
+				"slug": "tamana-championship-2023-photos",
+				"status": "published",
+				"data": {
+					"title": "第45回玉名陸上競技選手権大会",
+					"year": 2023
+				}
+			},
+			{
+				"id": "gallery-marathon-2022",
+				"slug": "tamana-marathon-2022-photos",
+				"status": "published",
+				"data": {
+					"title": "玉名市民マラソン大会 2022",
+					"year": 2022
+				}
+			}
+		],
+		"practices": [
+			{
+				"id": "practice-summer-bbq-2026",
+				"slug": "summer-practice-bbq-2026",
+				"status": "published",
+				"data": {
+					"title": "夏季練習会＆BBQ開催！！",
+					"schedule_text": "2026年9月22日（火・祝）午前8時集合",
+					"venue": "おおはまふれあいセンター",
+					"fee_text": "学生 1,000円 ／ 一般 2,000円",
+					"deadline": "9月10日締切",
+					"individual_form_url": "https://forms.gle/wrkSwBcESuhxE5Dd6"
+				}
+			}
+		],
+		"schedules": [
+			{
+				"id": "schedule-2026-08",
+				"slug": "2026-tamana-championship",
+				"status": "published",
+				"data": {
+					"fiscal_year": 2026,
+					"date_label": "8月",
+					"title": "第48回玉名陸上競技選手権大会",
+					"venue": "玉名市桃田運動公園陸上競技場",
+					"note": "詳細・要項は公開次第お知らせします",
+					"sort_order": 10
+				}
+			},
+			{
+				"id": "schedule-2026-09",
+				"slug": "2026-summer-practice",
+				"status": "published",
+				"data": {
+					"fiscal_year": 2026,
+					"date_label": "9月22日",
+					"title": "夏季練習会＆BBQ",
+					"venue": "おおはまふれあいセンター",
+					"note": "練習会ページより申込",
+					"sort_order": 20
+				}
+			},
+			{
+				"id": "schedule-2026-11",
+				"slug": "2026-tamana-marathon",
+				"status": "published",
+				"data": {
+					"fiscal_year": 2026,
+					"date_label": "11月",
+					"title": "第49回玉名市民マラソン大会",
+					"venue": "玉名市内コース",
+					"note": "10月29日申込開始",
+					"sort_order": 30
+				}
+			},
+			{
+				"id": "schedule-2026-12",
+				"slug": "2026-yearend-selection",
+				"status": "published",
+				"data": {
+					"fiscal_year": 2026,
+					"date_label": "12月30日",
+					"title": "玉名市年末選考会（郡市対抗熊日駅伝 第二次選考）",
+					"venue": "おおはまふれあいセンター／玉名いだてんマラソンコース",
+					"note": "大会申し込み＆お知らせページ参照",
+					"sort_order": 40
+				}
+			},
+			{
+				"id": "schedule-2026-03",
+				"slug": "2026-kanakuri-ekiden",
+				"status": "published",
+				"data": {
+					"fiscal_year": 2026,
+					"date_label": "3月",
+					"title": "第55回金栗駅伝大会（予定）",
+					"venue": "玉名市内",
+					"note": "年度末恒例大会",
+					"sort_order": 50
+				}
+			}
+		],
+		"pages": [
+			{
+				"id": "page-contact",
+				"slug": "contact",
+				"status": "published",
+				"data": {
+					"title": "お問い合わせ",
+					"content": [
+						{
+							"_type": "block",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"text": "玉名市陸上競技協会へのご意見・ご要望、または大会・練習会に関するお問い合わせは以下よりご連絡ください。",
+									"_key": "c1"
+								}
+							],
+							"_key": "c0"
+						}
+					]
+				}
+			}
+		]
+	}
+}

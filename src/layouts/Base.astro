@@ -1,0 +1,176 @@
+---
+import { getMenuWithCacheHint, getSiteSettingsWithCacheHint } from "emdash";
+import { EmDashHead, EmDashBodyStart, EmDashBodyEnd } from "emdash/ui";
+import { createPublicPageContext } from "emdash/page";
+import { resolveStarterSiteIdentity } from "../utils/site-identity";
+import "../styles/theme.css";
+
+interface Props {
+	title: string;
+	pageTitle?: string | null;
+	description?: string | null;
+	image?: string | null;
+	canonical?: string | null;
+	content?: { collection: string; id: string; slug?: string | null };
+}
+
+const { title, pageTitle, description, image, canonical, content } = Astro.props;
+
+const [settingsResult, menuResult] = await Promise.all([
+	getSiteSettingsWithCacheHint(),
+	getMenuWithCacheHint("primary"),
+]);
+
+if (Astro.cache?.enabled) {
+	Astro.cache.set(settingsResult.cacheHint);
+	Astro.cache.set(menuResult.cacheHint);
+}
+
+const { siteTitle, siteTagline } = resolveStarterSiteIdentity(settingsResult.data);
+const fullTitle =
+	title === siteTitle || title.endsWith(` | ${siteTitle}`)
+		? title
+		: `${title} | ${siteTitle}`;
+const pageDescription = description ?? siteTagline;
+
+const fallbackNavItems = [
+	{ label: "ホーム", url: "/" },
+	{ label: "大会申し込み＆お知らせ", url: "/events" },
+	{ label: "大会結果", url: "/results" },
+	{ label: "ギャラリー", url: "/gallery" },
+	{ label: "練習会", url: "/practice" },
+	{ label: "スケジュール", url: "/schedule" },
+	{ label: "お問い合わせ", url: "/contact" },
+];
+
+const navItems =
+	menuResult.data?.items && menuResult.data.items.length > 0
+		? menuResult.data.items
+		: fallbackNavItems;
+
+const currentPath = Astro.url.pathname;
+const isActiveRoute = (url: string) => {
+	if (url === "/") {
+		return currentPath === "/";
+	}
+	return currentPath === url || currentPath.startsWith(`${url}/`);
+};
+
+const pageCtx = createPublicPageContext({
+	Astro,
+	kind: content ? "content" : "custom",
+	pageType: "website",
+	title: fullTitle,
+	pageTitle: pageTitle ?? title,
+	description: pageDescription,
+	canonical,
+	image,
+	content,
+	siteName: siteTitle,
+});
+---
+
+<!doctype html>
+<html lang="ja">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<meta name="description" content={pageDescription} />
+		<title>{fullTitle}</title>
+		<EmDashHead page={pageCtx} />
+	</head>
+	<body>
+		<EmDashBodyStart page={pageCtx} />
+
+		<div class="app-shell">
+			<aside class="sidebar" aria-label="メインナビゲーション">
+				<div class="sidebar-brand">
+					<a href="/">
+						{siteTitle}
+						<span class="sidebar-brand-sub">Tamana City Track &amp; Field</span>
+					</a>
+				</div>
+				<nav class="sidebar-nav">
+					{
+						navItems.map((item) => (
+							<a
+								href={item.url}
+								class={`sidebar-link ${isActiveRoute(item.url) ? "is-active" : ""}`}
+								aria-current={isActiveRoute(item.url) ? "page" : undefined}
+							>
+								{item.label}
+							</a>
+						))
+					}
+				</nav>
+				<div class="sidebar-footer">
+					<div>
+						<a
+							href="https://www.instagram.com/tama_ri.ku/"
+							target="_blank"
+							rel="noopener noreferrer"
+						>
+							Instagram (@tama_ri.ku)
+						</a>
+					</div>
+					<div style="margin-top: 0.35rem;">
+						<a href="/_emdash/admin">管理画面</a>
+					</div>
+				</div>
+			</aside>
+
+			<div class="content-wrapper">
+				<header class="mobile-header">
+					<a href="/" class="mobile-brand">{siteTitle}</a>
+					<button
+						type="button"
+						class="mobile-menu-btn"
+						id="mobile-menu-toggle"
+						aria-expanded="false"
+						aria-controls="mobile-drawer"
+						aria-label="メニューを開く"
+					>
+						メニュー
+					</button>
+				</header>
+
+				<nav id="mobile-drawer" class="mobile-drawer" aria-label="モバイルナビゲーション">
+					{
+						navItems.map((item) => (
+							<a
+								href={item.url}
+								class={`sidebar-link ${isActiveRoute(item.url) ? "is-active" : ""}`}
+								aria-current={isActiveRoute(item.url) ? "page" : undefined}
+							>
+								{item.label}
+							</a>
+						))
+					}
+					<a href="/_emdash/admin" class="sidebar-link">管理画面</a>
+				</nav>
+
+				<main class="main-container">
+					<slot />
+				</main>
+
+				<footer class="site-footer">
+					TamanaCity Track &amp; Field association ／ お問い合わせ: tamana.rikujou@gmail.com
+				</footer>
+			</div>
+		</div>
+
+		<script>
+			const toggleBtn = document.getElementById("mobile-menu-toggle");
+			const drawer = document.getElementById("mobile-drawer");
+			if (toggleBtn && drawer) {
+				toggleBtn.addEventListener("click", () => {
+					const isOpen = drawer.classList.toggle("is-open");
+					toggleBtn.setAttribute("aria-expanded", String(isOpen));
+					toggleBtn.textContent = isOpen ? "閉じる" : "メニュー";
+				});
+			}
+		</script>
+
+		<EmDashBodyEnd page={pageCtx} />
+	</body>
+</html>

@@ -1,0 +1,55 @@
+---
+import { Image, PortableText } from "emdash/ui";
+import Base from "../../layouts/Base.astro";
+import { fetchGalleryDetail } from "../../data/cms";
+
+const { slug } = Astro.params;
+if (!slug) {
+	return Astro.redirect("/gallery");
+}
+
+const entry = await fetchGalleryDetail(slug, Astro.cache);
+if (!entry) {
+	return Astro.redirect("/404");
+}
+
+const coverImage = entry.data.cover_image as
+	| { id: string; src?: string; alt?: string }
+	| undefined;
+---
+
+<Base
+	title={String(entry.data.title ?? "ギャラリー")}
+	description={entry.data.notes ? String(entry.data.notes) : undefined}
+	content={{ collection: "galleries", id: String(entry.data.id), slug: entry.id }}
+>
+	<div class="page-header">
+		<a href="/gallery" style="font-size: 0.88rem; display: inline-block; margin-bottom: 0.5rem;">
+			← ギャラリー一覧へ戻る
+		</a>
+		<h1 class="page-title">{entry.data.title}</h1>
+		{entry.data.year && <p class="page-lead">{entry.data.year}年</p>}
+	</div>
+
+	{entry.data.notes && <div class="notice-box">{entry.data.notes}</div>}
+
+	{
+		coverImage?.src && (
+			<div style="margin-bottom: 1.5rem; border-radius: 10px; overflow: hidden;">
+				<Image image={coverImage} />
+			</div>
+		)
+	}
+
+	{
+		entry.data.content && Array.isArray(entry.data.content) && entry.data.content.length > 0 ? (
+			<div class="rich-content">
+				<PortableText value={entry.data.content} />
+			</div>
+		) : (
+			<p style="color: var(--color-text-muted);">
+				大会写真は管理画面（/_emdash/admin）から R2 メディアとしてアップロード・追加できます。
+			</p>
+		)
+	}
+</Base>

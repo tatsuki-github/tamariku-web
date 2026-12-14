@@ -1,0 +1,68 @@
+---
+import Base from "../../layouts/Base.astro";
+import { fetchSchedulesList } from "../../data/cms";
+import { filterSchedulesByYear, getAvailableFiscalYears } from "../../domain/schedule";
+
+const allSchedules = await fetchSchedulesList(Astro.cache);
+const years = getAvailableFiscalYears(allSchedules);
+const selectedYearParam = Astro.url.searchParams.get("year");
+const requestedYear = selectedYearParam ? Number.parseInt(selectedYearParam, 10) : NaN;
+const activeYear = years.includes(requestedYear) ? requestedYear : (years[0] ?? 2026);
+const yearSchedules = filterSchedulesByYear(allSchedules, activeYear);
+---
+
+<Base
+	title="スケジュール"
+	description="玉名市陸上競技協会の年間大会・練習会スケジュール。"
+>
+	<div class="page-header">
+		<h1 class="page-title">スケジュール</h1>
+		<p class="page-lead">年間大会・練習会・選考会の予定をご確認いただけます。</p>
+	</div>
+
+	{
+		years.length > 1 && (
+			<div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.5rem;">
+				{years.map((year) => (
+					<a
+						href={`/schedule?year=${year}`}
+						class={`btn ${year === activeYear ? "btn-primary" : "btn-secondary"}`}
+					>
+						{year}年度
+					</a>
+				))}
+			</div>
+		)
+	}
+
+	<h2 class="section-heading">{activeYear}年度 スケジュール</h2>
+
+	{
+		yearSchedules.length === 0 ? (
+			<div class="notice-box">{activeYear}年度のスケジュールはまだ登録されていません。</div>
+		) : (
+			<div class="table-wrap">
+				<table class="data-table">
+					<thead>
+						<tr>
+							<th>日程</th>
+							<th>大会・行事名</th>
+							<th>会場</th>
+							<th>備考</th>
+						</tr>
+					</thead>
+					<tbody>
+						{yearSchedules.map((item) => (
+							<tr>
+								<td style="white-space: nowrap; font-weight: 700;">{item.dateLabel}</td>
+								<td style="font-weight: 600;">{item.title}</td>
+								<td>{item.venue || "—"}</td>
+								<td style="color: var(--color-text-muted);">{item.note || "—"}</td>
+							</tr>
+						))}
+					</tbody>
+				</table>
+			</div>
+		)
+	}
+</Base>

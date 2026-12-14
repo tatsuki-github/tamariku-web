@@ -1,0 +1,170 @@
+---
+import Base from "../layouts/Base.astro";
+import { fetchNewsList } from "../data/cms";
+import { formatDisplayDate, getLatestNews } from "../domain/news";
+
+const allNews = await fetchNewsList(Astro.cache);
+const latestNews = getLatestNews(allNews, 10);
+---
+
+<Base
+	title="ホーム"
+	description="熊本県玉名市陸上競技協会の公式情報ポータル。新着情報、大会申し込み、大会結果、練習会、スケジュールをご案内します。"
+>
+	<div class="page-header">
+		<h1 class="page-title">ホーム</h1>
+		<p class="page-lead">熊本県玉名市陸上競技協会 公式情報ポータル</p>
+	</div>
+
+	<section class="hero-card" aria-label="協会メッセージ">
+		<div class="hero-content">
+			<span class="badge">ようこそ</span>
+			<h2 class="hero-heading">
+				陸上競技を ここ 玉名市から 盛り上げたい！！<br />
+				選手として頑張る皆様を 全力でサポート致します。
+			</h2>
+			<p class="hero-text">
+				玉名市内の陸上競技大会の案内・結果速報、強化練習会や県民体育祭・郡市対抗熊日駅伝の選考情報などを随時発信しています。
+			</p>
+			<div class="hero-actions">
+				<a href="/events" class="btn btn-primary">大会申し込み＆お知らせ</a>
+				<a href="/results" class="btn btn-secondary">大会結果を見る</a>
+			</div>
+		</div>
+	</section>
+
+	<section aria-labelledby="news-heading">
+		<h2 id="news-heading" class="section-heading">新着情報</h2>
+		{
+			latestNews.length === 0 ? (
+				<div class="notice-box">現在、新着情報はありません。</div>
+			) : (
+				<ul class="news-list">
+					{latestNews.map((item) => (
+						<li class="news-item">
+							<time class="news-date">{formatDisplayDate(item.publishedDate)}</time>
+							{item.categoryLabel && <span class="badge">{item.categoryLabel}</span>}
+							<a href={item.linkUrl || "/events"} class="news-title">
+								{item.title}
+							</a>
+						</li>
+					))}
+				</ul>
+			)
+		}
+	</section>
+
+	<section aria-labelledby="sns-heading" style="margin-top: 2.5rem;">
+		<h2 id="sns-heading" class="section-heading">Instagram</h2>
+		<div class="card">
+			<p style="margin: 0;">
+				練習・大会日程や、日々の活動の様子を Instagram で紹介しています。
+			</p>
+			<div class="card-actions">
+				<a
+					href="https://www.instagram.com/tama_ri.ku/"
+					target="_blank"
+					rel="noopener noreferrer"
+					class="btn btn-primary"
+				>
+					@tama_ri.ku を開く
+				</a>
+			</div>
+		</div>
+	</section>
+</Base>
+
+<style>
+	.hero-card {
+		background: linear-gradient(135deg, #06417c 0%, #0d5aa7 100%);
+		color: #ffffff;
+		border-radius: var(--radius-lg);
+		padding: 2rem 1.75rem;
+		box-shadow: var(--shadow-md);
+		margin-bottom: 2rem;
+	}
+
+	.hero-card .badge {
+		background: rgba(255, 255, 255, 0.2);
+		color: #ffffff;
+	}
+
+	.hero-heading {
+		margin: 0.75rem 0;
+		font-size: clamp(1.2rem, 2.2vw, 1.55rem);
+		line-height: 1.5;
+		color: #ffffff;
+	}
+
+	.hero-text {
+		margin: 0 0 1.25rem;
+		color: #e2e8f0;
+		font-size: 0.95rem;
+	}
+
+	.hero-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+	}
+
+	.hero-actions .btn-primary {
+		background: #ffffff;
+		color: var(--color-navy);
+	}
+
+	.hero-actions .btn-primary:hover {
+		background: #f1f5f9;
+	}
+
+	.hero-actions .btn-secondary {
+		background: rgba(255, 255, 255, 0.14);
+		color: #ffffff;
+		border-color: rgba(255, 255, 255, 0.35);
+	}
+
+	.hero-actions .btn-secondary:hover {
+		background: rgba(255, 255, 255, 0.24);
+	}
+
+	.news-list {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-md);
+		background: var(--color-bg);
+	}
+
+	.news-item {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.65rem 0.9rem;
+		padding: 0.9rem 1.1rem;
+		border-bottom: 1px solid var(--color-border);
+	}
+
+	.news-item:last-child {
+		border-bottom: none;
+	}
+
+	.news-date {
+		font-variant-numeric: tabular-nums;
+		font-weight: 700;
+		color: var(--color-text-muted);
+		font-size: 0.9rem;
+		min-width: 6.5rem;
+	}
+
+	.news-title {
+		font-weight: 600;
+		color: var(--color-text);
+		flex: 1;
+		min-width: 200px;
+	}
+
+	.news-title:hover {
+		color: var(--color-navy);
+	}
+</style>

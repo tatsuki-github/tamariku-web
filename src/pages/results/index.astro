@@ -1,0 +1,55 @@
+---
+import Base from "../../layouts/Base.astro";
+import { fetchResultsList } from "../../data/cms";
+import { groupByYearDesc, resolveResultAction } from "../../domain/results";
+
+const results = await fetchResultsList(Astro.cache);
+const yearGroups = groupByYearDesc(results);
+---
+
+<Base
+	title="大会結果"
+	description="玉名市民マラソン大会、金栗駅伝大会、玉名陸上競技選手権大会などの大会結果アーカイブ。"
+>
+	<div class="page-header">
+		<h1 class="page-title">大会結果</h1>
+		<p class="page-lead">主催大会の結果を年度別に掲載しています。</p>
+	</div>
+
+	{
+		yearGroups.length === 0 ? (
+			<div class="notice-box">大会結果はまだ登録されていません。</div>
+		) : (
+			yearGroups.map((group) => (
+				<section aria-labelledby={`year-${group.year}`}>
+					<h2 id={`year-${group.year}`} class="section-heading">
+						{group.year}年
+					</h2>
+					<div class="card-grid">
+						{group.items.map((item) => {
+							const action = resolveResultAction(item);
+							const isExternal = action.kind === "external_pdf";
+							return (
+								<article class="card">
+									<h3 class="card-title">{item.title}</h3>
+									{item.eventDate && <div class="card-meta">開催: {item.eventDate}</div>}
+									{item.summary && <p style="margin: 0; font-size: 0.92rem;">{item.summary}</p>}
+									<div class="card-actions">
+										<a
+											href={action.href}
+											target={isExternal ? "_blank" : undefined}
+											rel={isExternal ? "noopener noreferrer" : undefined}
+											class="btn btn-primary"
+										>
+											{action.label}
+										</a>
+									</div>
+								</article>
+							);
+						})}
+					</div>
+				</section>
+			))
+		)
+	}
+</Base>

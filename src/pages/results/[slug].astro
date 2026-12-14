@@ -1,0 +1,58 @@
+---
+import { PortableText } from "emdash/ui";
+import Base from "../../layouts/Base.astro";
+import { fetchResultDetail } from "../../data/cms";
+
+const { slug } = Astro.params;
+if (!slug) {
+	return Astro.redirect("/results");
+}
+
+const entry = await fetchResultDetail(slug, Astro.cache);
+if (!entry) {
+	return Astro.redirect("/404");
+}
+---
+
+<Base
+	title={String(entry.data.title ?? "大会結果")}
+	description={entry.data.summary ? String(entry.data.summary) : undefined}
+	content={{ collection: "results", id: String(entry.data.id), slug: entry.id }}
+>
+	<div class="page-header">
+		<a href="/results" style="font-size: 0.88rem; display: inline-block; margin-bottom: 0.5rem;">
+			← 大会結果一覧へ戻る
+		</a>
+		<h1 class="page-title">{entry.data.title}</h1>
+		{entry.data.event_date && <p class="page-lead">開催: {entry.data.event_date}</p>}
+	</div>
+
+	{entry.data.summary && <div class="notice-box">{entry.data.summary}</div>}
+
+	{
+		entry.data.pdf_url && (
+			<div style="margin-bottom: 1.5rem;">
+				<a
+					href={String(entry.data.pdf_url)}
+					target="_blank"
+					rel="noopener noreferrer"
+					class="btn btn-primary"
+				>
+					結果PDFを開く
+				</a>
+			</div>
+		)
+	}
+
+	{
+		entry.data.content && Array.isArray(entry.data.content) && entry.data.content.length > 0 ? (
+			<div class="rich-content">
+				<PortableText value={entry.data.content} />
+			</div>
+		) : (
+			<p style="color: var(--color-text-muted);">
+				結果画像・詳細データは管理画面（/_emdash/admin）より追加できます。
+			</p>
+		)
+	}
+</Base>

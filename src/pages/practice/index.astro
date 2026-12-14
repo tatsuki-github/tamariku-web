@@ -1,0 +1,116 @@
+---
+import { PortableText } from "emdash/ui";
+import Base from "../../layouts/Base.astro";
+import { fetchPracticesList } from "../../data/cms";
+
+const practices = await fetchPracticesList(Astro.cache);
+---
+
+<Base
+	title="練習会"
+	description="玉名市陸上競技協会が主催する強化練習会・交流イベントのご案内と申込方法。"
+>
+	<div class="page-header">
+		<h1 class="page-title">練習会</h1>
+		<p class="page-lead">練習会・交流イベントの開催案内およびお申し込み方法です。</p>
+	</div>
+
+	{
+		practices.length === 0 ? (
+			<div class="notice-box">現在、案内中の練習会はありません。</div>
+		) : (
+			<div style="display: flex; flex-direction: column; gap: 1.5rem;">
+				{practices.map((practice) => (
+					<article class="card">
+						<h2 class="card-title" style="font-size: 1.25rem; color: var(--color-navy);">
+							{practice.title}
+						</h2>
+						<dl class="practice-meta">
+							<div>
+								<dt>日時</dt>
+								<dd>{practice.scheduleText}</dd>
+							</div>
+							<div>
+								<dt>集合場所・会場</dt>
+								<dd>{practice.venue}</dd>
+							</div>
+							{practice.feeText && (
+								<div>
+									<dt>参加費</dt>
+									<dd>{practice.feeText}</dd>
+								</div>
+							)}
+							{practice.deadline && (
+								<div>
+									<dt>申込締切</dt>
+									<dd>{practice.deadline}</dd>
+								</div>
+							)}
+						</dl>
+
+						{practice.content &&
+							Array.isArray(practice.content) &&
+							practice.content.length > 0 && (
+								<div class="rich-content">
+									<PortableText value={practice.content} />
+								</div>
+							)}
+
+						<div class="notice-box" style="margin-bottom: 0.5rem;">
+							<strong>団体でのお申し込みについて：</strong>
+							団体用の申し込みシートをご記入の上、
+							<a href="mailto:tamana.rikujou@gmail.com">tamana.rikujou@gmail.com</a>
+							宛にメールにてお送りください。
+						</div>
+
+						<div class="card-actions">
+							{practice.individualFormUrl && (
+								<a
+									href={practice.individualFormUrl}
+									target="_blank"
+									rel="noopener noreferrer"
+									class="btn btn-primary"
+								>
+									個人用 申し込みフォームへ
+								</a>
+							)}
+							{practice.groupSheetUrl && (
+								<a
+									href={practice.groupSheetUrl}
+									target="_blank"
+									rel="noopener noreferrer"
+									class="btn btn-secondary"
+								>
+									団体用 申し込みシート
+								</a>
+							)}
+						</div>
+					</article>
+				))}
+			</div>
+		)
+	}
+</Base>
+
+<style>
+	.practice-meta {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+		gap: 0.75rem 1.25rem;
+		margin: 0;
+		padding: 0.9rem 1rem;
+		background: var(--color-surface);
+		border-radius: 8px;
+	}
+
+	.practice-meta dt {
+		font-size: 0.78rem;
+		font-weight: 700;
+		color: var(--color-text-muted);
+	}
+
+	.practice-meta dd {
+		margin: 0.15rem 0 0;
+		font-weight: 600;
+	}
+</style>

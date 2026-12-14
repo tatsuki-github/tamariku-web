@@ -1,0 +1,94 @@
+---
+import { PortableText } from "emdash/ui";
+import Base from "../../layouts/Base.astro";
+import { fetchEventsList } from "../../data/cms";
+
+const events = await fetchEventsList(Astro.cache);
+---
+
+<Base
+	title="大会申し込み＆お知らせ"
+	description="玉名市陸上競技協会の大会申し込み案内、選考会要項・選考基準をご案内します。"
+>
+	<div class="page-header">
+		<h1 class="page-title">大会申し込み＆お知らせ</h1>
+		<p class="page-lead">現在受付中の大会・選考会および選考基準をご確認いただけます。</p>
+	</div>
+
+	{
+		events.length === 0 ? (
+			<div class="notice-box">現在、募集中の大会・お知らせはありません。</div>
+		) : (
+			<div style="display: flex; flex-direction: column; gap: 1.5rem;">
+				{events.map((event) => (
+					<article class="card">
+						<h2 class="card-title" style="font-size: 1.25rem; color: var(--color-navy);">
+							{event.title}
+						</h2>
+						<dl class="event-meta">
+							<div>
+								<dt>期日</dt>
+								<dd>{event.eventDate}</dd>
+							</div>
+							<div>
+								<dt>会場</dt>
+								<dd>{event.venue}</dd>
+							</div>
+						</dl>
+						{event.details && <p style="margin: 0;">{event.details}</p>}
+						{event.content && Array.isArray(event.content) && event.content.length > 0 && (
+							<div class="rich-content">
+								<PortableText value={event.content} />
+							</div>
+						)}
+						<div class="card-actions">
+							{event.entryFormUrl && (
+								<a
+									href={event.entryFormUrl}
+									target="_blank"
+									rel="noopener noreferrer"
+									class="btn btn-primary"
+								>
+									申し込みフォームへ
+								</a>
+							)}
+							{event.guidelinePdfUrl && (
+								<a
+									href={event.guidelinePdfUrl}
+									target="_blank"
+									rel="noopener noreferrer"
+									class="btn btn-secondary"
+								>
+									選考基準・要項PDFを見る
+								</a>
+							)}
+						</div>
+					</article>
+				))}
+			</div>
+		)
+	}
+</Base>
+
+<style>
+	.event-meta {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+		gap: 0.75rem 1.25rem;
+		margin: 0;
+		padding: 0.9rem 1rem;
+		background: var(--color-surface);
+		border-radius: 8px;
+	}
+
+	.event-meta dt {
+		font-size: 0.78rem;
+		font-weight: 700;
+		color: var(--color-text-muted);
+	}
+
+	.event-meta dd {
+		margin: 0.15rem 0 0;
+		font-weight: 600;
+	}
+</style>
