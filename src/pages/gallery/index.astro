@@ -14,12 +14,14 @@ const yearGroups = groupByYearDesc(galleries);
 >
 	<div class="page-header">
 		<h1 class="page-title">ギャラリー</h1>
-		<p class="page-lead">各大会の競技写真をご覧いただけます。</p>
+		<p class="page-lead">大会写真を掲載致します。ご希望の大会名をクリックして下さい。</p>
 	</div>
 
 	<div class="notice-box">
-		<strong>写真のご利用について：</strong>
-		掲載写真の保存は自由ですが、SNS等での公開によるトラブルについて当協会は責任を負いかねます。あらかじめご了承ください。
+		<div>※ご自由に保存して頂いて結構です！！</div>
+		<div style="margin-top: 0.25rem; font-size: 0.9rem; color: var(--color-text-muted);">
+			※写真使い道は使用者様に委託しますが、万が一SNS上のトラブルがあった場合の責任は負いませんので、ご了承ください。
+		</div>
 	</div>
 
 	{
@@ -34,14 +36,26 @@ const yearGroups = groupByYearDesc(galleries);
 					<div class="card-grid">
 						{group.items.map((item) => (
 							<article class="card">
-								{item.coverImage?.src && (
+								{item.coverImage?.src ? (
 									<div class="gallery-thumb">
 										<Image image={item.coverImage} />
 									</div>
-								)}
+								) : item.coverSrc ? (
+									<div class="gallery-thumb">
+										<img src={item.coverSrc} alt={item.title} loading="lazy" />
+									</div>
+								) : null}
 								<h3 class="card-title">{item.title}</h3>
-								{item.photoCountLabel && <div class="card-meta">{item.photoCountLabel}</div>}
-								{item.notes && <p style="margin: 0; font-size: 0.9rem;">{item.notes}</p>}
+								<div class="card-meta">
+									{item.eventDate && <span>{item.eventDate}</span>}
+									{item.eventDate && item.photoCountLabel && <span> ／ </span>}
+									{item.photoCountLabel && <span>{item.photoCountLabel}</span>}
+								</div>
+								{item.notes && (
+									<p style="margin: 0; font-size: 0.88rem; color: var(--color-text-muted);">
+										{item.notes}
+									</p>
+								)}
 								<div class="card-actions">
 									<a href={`/gallery/${item.slug}`} class="btn btn-primary">
 										写真を見る
@@ -62,5 +76,12 @@ const yearGroups = groupByYearDesc(galleries);
 		overflow: hidden;
 		aspect-ratio: 16 / 9;
 		background: var(--color-surface);
+	}
+
+	.gallery-thumb img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		display: block;
 	}
 </style>

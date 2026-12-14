@@ -1,10 +1,20 @@
 ---
 import Base from "../layouts/Base.astro";
+import Carousel from "../components/Carousel.astro";
 import { fetchNewsList } from "../data/cms";
 import { formatDisplayDate, getLatestNews } from "../domain/news";
 
 const allNews = await fetchNewsList(Astro.cache);
 const latestNews = getLatestNews(allNews, 10);
+
+const carouselImages = [
+	{ src: "/media/home/home-01.jpg", alt: "玉名市陸上競技協会 活動写真 1" },
+	{ src: "/media/home/home-02.jpg", alt: "玉名市陸上競技協会 活動写真 2" },
+	{ src: "/media/home/home-03.jpg", alt: "玉名市陸上競技協会 活動写真 3" },
+	{ src: "/media/home/home-04.jpg", alt: "玉名市陸上競技協会 活動写真 4" },
+	{ src: "/media/home/home-05.jpg", alt: "玉名市陸上競技協会 活動写真 5" },
+	{ src: "/media/home/home-06.jpg", alt: "玉名市陸上競技協会 活動写真 6" },
+];
 ---
 
 <Base
@@ -15,6 +25,8 @@ const latestNews = getLatestNews(allNews, 10);
 		<h1 class="page-title">ホーム</h1>
 		<p class="page-lead">熊本県玉名市陸上競技協会 公式情報ポータル</p>
 	</div>
+
+	<Carousel images={carouselImages} />
 
 	<section class="hero-card" aria-label="協会メッセージ">
 		<div class="hero-content">
@@ -34,7 +46,7 @@ const latestNews = getLatestNews(allNews, 10);
 	</section>
 
 	<section aria-labelledby="news-heading">
-		<h2 id="news-heading" class="section-heading">新着情報</h2>
+		<h2 id="news-heading" class="section-heading">【新着情報】</h2>
 		{
 			latestNews.length === 0 ? (
 				<div class="notice-box">現在、新着情報はありません。</div>
@@ -56,19 +68,35 @@ const latestNews = getLatestNews(allNews, 10);
 
 	<section aria-labelledby="sns-heading" style="margin-top: 2.5rem;">
 		<h2 id="sns-heading" class="section-heading">Instagram</h2>
-		<div class="card">
-			<p style="margin: 0;">
-				練習・大会日程や、日々の活動の様子を Instagram で紹介しています。
-			</p>
-			<div class="card-actions">
+		<div class="card sns-card">
+			<div class="sns-row">
 				<a
 					href="https://www.instagram.com/tama_ri.ku/"
 					target="_blank"
 					rel="noopener noreferrer"
-					class="btn btn-primary"
+					aria-label="Instagram (@tama_ri.ku)"
 				>
-					@tama_ri.ku を開く
+					<img
+						src="/media/home/home-07.jpg"
+						alt="Instagram アイコン"
+						width="72"
+						height="72"
+						class="sns-icon"
+					/>
 				</a>
+				<div>
+					<p style="margin: 0 0 0.75rem;">
+						練習・大会日程や 日々の様子を紹介しています。
+					</p>
+					<a
+						href="https://www.instagram.com/tama_ri.ku/"
+						target="_blank"
+						rel="noopener noreferrer"
+						class="btn btn-primary"
+					>
+						@tama_ri.ku を開く
+					</a>
+				</div>
 			</div>
 		</div>
 	</section>
@@ -79,7 +107,7 @@ const latestNews = getLatestNews(allNews, 10);
 		background: linear-gradient(135deg, #06417c 0%, #0d5aa7 100%);
 		color: #ffffff;
 		border-radius: var(--radius-lg);
-		padding: 2rem 1.75rem;
+		padding: 1.75rem;
 		box-shadow: var(--shadow-md);
 		margin-bottom: 2rem;
 	}
@@ -91,7 +119,7 @@ const latestNews = getLatestNews(allNews, 10);
 
 	.hero-heading {
 		margin: 0.75rem 0;
-		font-size: clamp(1.2rem, 2.2vw, 1.55rem);
+		font-size: clamp(1.15rem, 2.2vw, 1.5rem);
 		line-height: 1.5;
 		color: #ffffff;
 	}
@@ -166,5 +194,18 @@ const latestNews = getLatestNews(allNews, 10);
 
 	.news-title:hover {
 		color: var(--color-navy);
+	}
+
+	.sns-row {
+		display: flex;
+		align-items: center;
+		gap: 1.25rem;
+		flex-wrap: wrap;
+	}
+
+	.sns-icon {
+		border-radius: 14px;
+		display: block;
+		object-fit: cover;
 	}
 </style>

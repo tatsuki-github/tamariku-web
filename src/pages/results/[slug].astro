@@ -2,6 +2,7 @@
 import { PortableText } from "emdash/ui";
 import Base from "../../layouts/Base.astro";
 import { fetchResultDetail } from "../../data/cms";
+import { parseResultPdfGroups } from "../../domain/results";
 
 const { slug } = Astro.params;
 if (!slug) {
@@ -12,6 +13,10 @@ const entry = await fetchResultDetail(slug, Astro.cache);
 if (!entry) {
 	return Astro.redirect("/404");
 }
+
+const pdfGroups = parseResultPdfGroups(entry.data.pdf_groups);
+const awards = entry.data.awards ? String(entry.data.awards) : "";
+const isUnavailable = Boolean(entry.data.is_unavailable);
 ---
 
 <Base
@@ -27,7 +32,26 @@ if (!entry) {
 		{entry.data.event_date && <p class="page-lead">開催: {entry.data.event_date}</p>}
 	</div>
 
-	{entry.data.summary && <div class="notice-box">{entry.data.summary}</div>}
+	{
+		isUnavailable && (
+			<div class="notice-box" style="border-left-color: #b45309; background: #fffbeb;">
+				<strong>お知らせ：</strong>
+				移行元の Google Sites 上で本大会の結果ページが未掲載（404）となっていたため、現在結果データを準備中です。
+			</div>
+		)
+	}
+
+	{entry.data.summary && !isUnavailable && <div class="notice-box">{entry.data.summary}</div>}
+
+	{
+		awards && (
+			<div class="awards-box">
+				{awards.split("\n").map((line) => (
+					<div class="award-line">{line}</div>
+				))}
+			</div>
+		)
+	}
 
 	{
 		entry.data.pdf_url && (
@@ -45,14 +69,85 @@ if (!entry) {
 	}
 
 	{
-		entry.data.content && Array.isArray(entry.data.content) && entry.data.content.length > 0 ? (
-			<div class="rich-content">
+		pdfGroups.length > 0 && (
+			<section aria-label="部門別大会結果">
+				<h2 class="section-heading">種目・部門別リザルト（PDF）</h2>
+				<div class="pdf-groups">
+					{pdfGroups.map((group) => (
+						<div class="card">
+							<h3 class="card-title" style="color: var(--color-navy);">
+								{group.group}
+							</h3>
+							<div class="pdf-links">
+								{group.items.map((pdf) =>
+									pdf.broken ? (
+										<span class="pdf-broken" title="移行元 Google Drive 上でリンク切れ（404）">
+											{pdf.label}（リンク切れ）
+										</span>
+									) : (
+										<a
+											href={pdf.url}
+											target="_blank"
+											rel="noopener noreferrer"
+											class="btn btn-secondary"
+										>
+											{pdf.label} ↗
+										</a>
+									),
+								)}
+							</div>
+						</div>
+					))}
+				</div>
+			</section>
+		)
+	}
+
+	{
+		entry.data.content && Array.isArray(entry.data.content) && entry.data.content.length > 0 && (
+			<div class="rich-content" style="margin-top: 1.5rem;">
 				<PortableText value={entry.data.content} />
 			</div>
-		) : (
-			<p style="color: var(--color-text-muted);">
-				結果画像・詳細データは管理画面（/_emdash/admin）より追加できます。
-			</p>
 		)
 	}
 </Base>
+
+<style>
+	.awards-box {
+		background: #f0f9ff;
+		border: 1px solid #bae6fd;
+		border-left: 4px solid var(--color-navy);
+		border-radius: 8px;
+		padding: 1rem 1.25rem;
+		margin-bottom: 1.5rem;
+		font-weight: 700;
+		color: var(--color-navy);
+		display: flex;
+		flex-direction: column;
+		gap: 0.35rem;
+	}
+
+	.pdf-groups {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+		gap: 1rem;
+	}
+
+	.pdf-links {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+	}
+
+	.pdf-broken {
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
+		padding: 0.5rem 0.9rem;
+		border-radius: 8px;
+		background: #f1f5f9;
+		color: #64748b;
+		font-size: 0.85rem;
+		border: 1px dashed #cbd5e1;
+	}
+</style>

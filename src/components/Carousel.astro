@@ -1,0 +1,173 @@
+---
+interface Props {
+	images: readonly { readonly src: string; readonly alt: string }[];
+}
+
+const { images } = Astro.props;
+---
+
+{
+	images.length > 0 && (
+		<section class="carousel" aria-label="活動写真カルーセル" data-carousel>
+			<div class="carousel-viewport">
+				<div class="carousel-track" data-carousel-track>
+					{images.map((img, index) => (
+						<div class="carousel-slide" aria-hidden={index !== 0 ? "true" : "false"}>
+							<img
+								src={img.src}
+								alt={img.alt}
+								loading={index === 0 ? "eager" : "lazy"}
+							/>
+						</div>
+					))}
+				</div>
+				{images.length > 1 && (
+					<>
+						<button
+							type="button"
+							class="carousel-btn carousel-prev"
+							aria-label="前の写真"
+							data-carousel-prev
+						>
+							‹
+						</button>
+						<button
+							type="button"
+							class="carousel-btn carousel-next"
+							aria-label="次の写真"
+							data-carousel-next
+						>
+							›
+						</button>
+					</>
+				)}
+			</div>
+			{images.length > 1 && (
+				<div class="carousel-dots" role="tablist" aria-label="スライド選択">
+					{images.map((_, index) => (
+						<button
+							type="button"
+							class={`carousel-dot ${index === 0 ? "is-active" : ""}`}
+							aria-label={`スライド ${index + 1}`}
+							aria-selected={index === 0 ? "true" : "false"}
+							data-carousel-dot={index}
+						/>
+					))}
+				</div>
+			)}
+		</section>
+	)
+}
+
+<script>
+	document.querySelectorAll("[data-carousel]").forEach((root) => {
+		const track = root.querySelector("[data-carousel-track]") as HTMLElement | null;
+		const slides = root.querySelectorAll(".carousel-slide");
+		const dots = root.querySelectorAll("[data-carousel-dot]");
+		const prev = root.querySelector("[data-carousel-prev]");
+		const next = root.querySelector("[data-carousel-next]");
+		if (!track || slides.length <= 1) return;
+
+		let current = 0;
+		const update = (idx: number) => {
+			current = (idx + slides.length) % slides.length;
+			track.style.transform = `translateX(-${current * 100}%)`;
+			slides.forEach((s, i) => s.setAttribute("aria-hidden", String(i !== current)));
+			dots.forEach((d, i) => {
+				d.classList.toggle("is-active", i === current);
+				d.setAttribute("aria-selected", String(i === current));
+			});
+		};
+
+		prev?.addEventListener("click", () => update(current - 1));
+		next?.addEventListener("click", () => update(current + 1));
+		dots.forEach((dot, i) => dot.addEventListener("click", () => update(i)));
+	});
+</script>
+
+<style>
+	.carousel {
+		margin-bottom: 1.75rem;
+	}
+
+	.carousel-viewport {
+		position: relative;
+		overflow: hidden;
+		border-radius: var(--radius-lg);
+		background: #0f172a;
+		aspect-ratio: 16 / 9;
+		max-height: 440px;
+		width: 100%;
+		box-shadow: var(--shadow-md);
+	}
+
+	.carousel-track {
+		display: flex;
+		height: 100%;
+		transition: transform 0.35s ease;
+	}
+
+	.carousel-slide {
+		min-width: 100%;
+		height: 100%;
+	}
+
+	.carousel-slide img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		display: block;
+	}
+
+	.carousel-btn {
+		position: absolute;
+		top: 50%;
+		transform: translateY(-50%);
+		width: 44px;
+		height: 44px;
+		border-radius: 999px;
+		border: none;
+		background: rgba(15, 23, 42, 0.65);
+		color: #ffffff;
+		font-size: 1.5rem;
+		line-height: 1;
+		cursor: pointer;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+	}
+
+	.carousel-btn:hover {
+		background: rgba(6, 65, 124, 0.9);
+	}
+
+	.carousel-prev {
+		left: 0.75rem;
+	}
+
+	.carousel-next {
+		right: 0.75rem;
+	}
+
+	.carousel-dots {
+		display: flex;
+		justify-content: center;
+		gap: 0.5rem;
+		margin-top: 0.75rem;
+	}
+
+	.carousel-dot {
+		width: 12px;
+		height: 12px;
+		border-radius: 999px;
+		border: none;
+		padding: 0;
+		background: #cbd5e1;
+		cursor: pointer;
+	}
+
+	.carousel-dot.is-active {
+		background: var(--color-navy);
+		width: 24px;
+	}
+</style>

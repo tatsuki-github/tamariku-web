@@ -30,9 +30,12 @@ export interface Gallery {
   status: string;
   title: string;
   year: number;
+  event_date?: string;
   cover_image?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown>; darkVariant?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown> } };
+  cover_src?: string;
   photo_count_label?: string;
   notes?: string;
+  sections?: unknown;
   content?: PortableTextBlock[];
   createdAt: Date;
   updatedAt: Date;
@@ -81,6 +84,7 @@ export interface Practice {
   venue: string;
   fee_text?: string;
   deadline?: string;
+  description?: string;
   individual_form_url?: string;
   group_sheet_url?: string;
   content?: PortableTextBlock[];
@@ -100,7 +104,10 @@ export interface Result {
   year: number;
   event_date?: string;
   summary?: string;
+  awards?: string;
   pdf_url?: string;
+  pdf_groups?: unknown;
+  is_unavailable?: boolean;
   content?: PortableTextBlock[];
   createdAt: Date;
   updatedAt: Date;

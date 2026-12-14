@@ -16,18 +16,42 @@ export interface EventItem {
 	readonly guidelinePdfUrl?: string;
 }
 
+export interface ResultPdfItem {
+	readonly label: string;
+	readonly url: string;
+	readonly broken?: boolean;
+}
+
+export interface ResultPdfGroup {
+	readonly group: string;
+	readonly items: readonly ResultPdfItem[];
+}
+
 export interface ResultItem {
 	readonly slug: string;
 	readonly title: string;
 	readonly year: number;
 	readonly eventDate?: string;
 	readonly summary?: string;
+	readonly awards?: string;
 	readonly pdfUrl?: string;
+	readonly isUnavailable?: boolean;
 }
 
 export type ResultAction =
 	| { readonly kind: "external_pdf"; readonly href: string; readonly label: string }
-	| { readonly kind: "detail_page"; readonly href: string; readonly label: string };
+	| { readonly kind: "detail_page"; readonly href: string; readonly label: string }
+	| { readonly kind: "unavailable"; readonly href: string; readonly label: string };
+
+export interface GalleryPhoto {
+	readonly src: string;
+	readonly alt: string;
+}
+
+export interface GallerySection {
+	readonly heading: string;
+	readonly photos: readonly GalleryPhoto[];
+}
 
 export interface GalleryItem {
 	readonly slug: string;

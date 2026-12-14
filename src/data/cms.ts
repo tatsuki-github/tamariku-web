@@ -55,7 +55,9 @@ export async function fetchResultsList(cache?: CacheLike): Promise<readonly Resu
 		year: Number(entry.data.year ?? new Date().getFullYear()),
 		eventDate: entry.data.event_date ? String(entry.data.event_date) : undefined,
 		summary: entry.data.summary ? String(entry.data.summary) : undefined,
+		awards: entry.data.awards ? String(entry.data.awards) : undefined,
 		pdfUrl: entry.data.pdf_url ? String(entry.data.pdf_url) : undefined,
+		isUnavailable: Boolean(entry.data.is_unavailable),
 	}));
 }
 
@@ -66,7 +68,11 @@ export async function fetchResultDetail(slug: string, cache?: CacheLike) {
 }
 
 export async function fetchGalleriesList(cache?: CacheLike): Promise<
-	readonly (GalleryItem & { coverImage?: { id: string; src?: string; alt?: string } })[]
+	readonly (GalleryItem & {
+		coverImage?: { id: string; src?: string; alt?: string };
+		coverSrc?: string;
+		eventDate?: string;
+	})[]
 > {
 	const result = await getEmDashCollection("galleries", { limit: 100 });
 	registerCacheHint(cache, result.cacheHint);
@@ -74,10 +80,12 @@ export async function fetchGalleriesList(cache?: CacheLike): Promise<
 		slug: entry.id,
 		title: String(entry.data.title ?? ""),
 		year: Number(entry.data.year ?? new Date().getFullYear()),
+		eventDate: entry.data.event_date ? String(entry.data.event_date) : undefined,
 		photoCountLabel: entry.data.photo_count_label
 			? String(entry.data.photo_count_label)
 			: undefined,
 		notes: entry.data.notes ? String(entry.data.notes) : undefined,
+		coverSrc: entry.data.cover_src ? String(entry.data.cover_src) : undefined,
 		coverImage: entry.data.cover_image as
 			| { id: string; src?: string; alt?: string }
 			| undefined,
@@ -91,7 +99,7 @@ export async function fetchGalleryDetail(slug: string, cache?: CacheLike) {
 }
 
 export async function fetchPracticesList(cache?: CacheLike): Promise<
-	readonly (PracticeItem & { content?: unknown })[]
+	readonly (PracticeItem & { description?: string; content?: unknown })[]
 > {
 	const result = await getEmDashCollection("practices", { limit: 50 });
 	registerCacheHint(cache, result.cacheHint);
@@ -102,6 +110,7 @@ export async function fetchPracticesList(cache?: CacheLike): Promise<
 		venue: String(entry.data.venue ?? ""),
 		feeText: entry.data.fee_text ? String(entry.data.fee_text) : undefined,
 		deadline: entry.data.deadline ? String(entry.data.deadline) : undefined,
+		description: entry.data.description ? String(entry.data.description) : undefined,
 		individualFormUrl: entry.data.individual_form_url
 			? String(entry.data.individual_form_url)
 			: undefined,

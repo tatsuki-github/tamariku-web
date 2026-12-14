@@ -11,7 +11,7 @@ const practices = await fetchPracticesList(Astro.cache);
 	description="玉名市陸上競技協会が主催する強化練習会・交流イベントのご案内と申込方法。"
 >
 	<div class="page-header">
-		<h1 class="page-title">練習会</h1>
+		<h1 class="page-title">練習会日程</h1>
 		<p class="page-lead">練習会・交流イベントの開催案内およびお申し込み方法です。</p>
 	</div>
 
@@ -25,24 +25,27 @@ const practices = await fetchPracticesList(Astro.cache);
 						<h2 class="card-title" style="font-size: 1.25rem; color: var(--color-navy);">
 							{practice.title}
 						</h2>
+						{practice.description && (
+							<p style="margin: 0; white-space: pre-line;">{practice.description}</p>
+						)}
 						<dl class="practice-meta">
 							<div>
-								<dt>日時</dt>
+								<dt>期日・時間</dt>
 								<dd>{practice.scheduleText}</dd>
 							</div>
 							<div>
-								<dt>集合場所・会場</dt>
+								<dt>会場</dt>
 								<dd>{practice.venue}</dd>
 							</div>
 							{practice.feeText && (
 								<div>
-									<dt>参加費</dt>
+									<dt>会費</dt>
 									<dd>{practice.feeText}</dd>
 								</div>
 							)}
 							{practice.deadline && (
 								<div>
-									<dt>申込締切</dt>
+									<dt>〆切</dt>
 									<dd>{practice.deadline}</dd>
 								</div>
 							)}
@@ -57,10 +60,15 @@ const practices = await fetchPracticesList(Astro.cache);
 							)}
 
 						<div class="notice-box" style="margin-bottom: 0.5rem;">
-							<strong>団体でのお申し込みについて：</strong>
-							団体用の申し込みシートをご記入の上、
-							<a href="mailto:tamana.rikujou@gmail.com">tamana.rikujou@gmail.com</a>
-							宛にメールにてお送りください。
+							<div>
+								<strong>①個人用申し込み：</strong>
+								申し込みフォームに移動します。登録確認後、返信を行いますのでお待ちください。（時間がかかることがありますので、ご了承ください。）
+							</div>
+							<div style="margin-top: 0.5rem;">
+								<strong>②団体用申し込み：</strong>
+								Excelシートへ入力、または印刷してご活用ください。以下のアドレスにデータ送信、または画像の送信をお願いいたします：
+								<a href="mailto:tamana.rikujou@gmail.com">tamana.rikujou@gmail.com</a>
+							</div>
 						</div>
 
 						<div class="card-actions">

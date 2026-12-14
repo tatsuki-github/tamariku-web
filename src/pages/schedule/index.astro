@@ -28,18 +28,18 @@ const yearSchedules = filterSchedulesByYear(allSchedules, activeYear);
 						href={`/schedule?year=${year}`}
 						class={`btn ${year === activeYear ? "btn-primary" : "btn-secondary"}`}
 					>
-						{year}年度
+						{year}年
 					</a>
 				))}
 			</div>
 		)
 	}
 
-	<h2 class="section-heading">{activeYear}年度 スケジュール</h2>
+	<h2 class="section-heading">{activeYear}年 スケジュール</h2>
 
 	{
 		yearSchedules.length === 0 ? (
-			<div class="notice-box">{activeYear}年度のスケジュールはまだ登録されていません。</div>
+			<div class="notice-box">{activeYear}年のスケジュールはまだ登録されていません。</div>
 		) : (
 			<div class="table-wrap">
 				<table class="data-table">
@@ -65,4 +65,9 @@ const yearSchedules = filterSchedulesByYear(allSchedules, activeYear);
 			</div>
 		)
 	}
+
+	<div class="notice-box" style="margin-top: 1.5rem; font-size: 0.9rem;">
+		<div>※は本協会主催ではないものです。</div>
+		<div>感染状況・天候等によって、中止になる場合があります。</div>
+	</div>
 </Base>

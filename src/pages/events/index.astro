@@ -35,7 +35,9 @@ const events = await fetchEventsList(Astro.cache);
 								<dd>{event.venue}</dd>
 							</div>
 						</dl>
-						{event.details && <p style="margin: 0;">{event.details}</p>}
+						{event.details && (
+							<p style="margin: 0; white-space: pre-line;">{event.details}</p>
+						)}
 						{event.content && Array.isArray(event.content) && event.content.length > 0 && (
 							<div class="rich-content">
 								<PortableText value={event.content} />
@@ -49,7 +51,7 @@ const events = await fetchEventsList(Astro.cache);
 									rel="noopener noreferrer"
 									class="btn btn-primary"
 								>
-									申し込みフォームへ
+									申し込みはこちらをクリック
 								</a>
 							)}
 							{event.guidelinePdfUrl && (
@@ -59,7 +61,7 @@ const events = await fetchEventsList(Astro.cache);
 									rel="noopener noreferrer"
 									class="btn btn-secondary"
 								>
-									選考基準・要項PDFを見る
+									郡市対抗熊日駅伝選手(男女)選考要項（PDF）
 								</a>
 							)}
 						</div>

@@ -16,7 +16,12 @@
 			"label": "新着情報",
 			"labelSingular": "新着情報",
 			"urlPattern": "/events",
-			"supports": ["drafts", "revisions", "preview", "search"],
+			"supports": [
+				"drafts",
+				"revisions",
+				"preview",
+				"search"
+			],
 			"fields": [
 				{
 					"slug": "title",
@@ -48,7 +53,13 @@
 			"label": "大会申し込み＆お知らせ",
 			"labelSingular": "大会案内",
 			"urlPattern": "/events",
-			"supports": ["drafts", "revisions", "preview", "search", "seo"],
+			"supports": [
+				"drafts",
+				"revisions",
+				"preview",
+				"search",
+				"seo"
+			],
 			"fields": [
 				{
 					"slug": "title",
@@ -98,7 +109,13 @@
 			"label": "大会結果",
 			"labelSingular": "大会結果",
 			"urlPattern": "/results/{slug}",
-			"supports": ["drafts", "revisions", "preview", "search", "seo"],
+			"supports": [
+				"drafts",
+				"revisions",
+				"preview",
+				"search",
+				"seo"
+			],
 			"fields": [
 				{
 					"slug": "title",
@@ -124,13 +141,28 @@
 					"type": "text"
 				},
 				{
+					"slug": "awards",
+					"label": "受賞情報",
+					"type": "text"
+				},
+				{
 					"slug": "pdf_url",
-					"label": "結果PDF URL（外部リンク時）",
+					"label": "結果PDF URL（単一PDF直リンク時）",
 					"type": "url"
 				},
 				{
+					"slug": "pdf_groups",
+					"label": "種目別結果PDF一覧",
+					"type": "json"
+				},
+				{
+					"slug": "is_unavailable",
+					"label": "元サイト未掲載（404）",
+					"type": "boolean"
+				},
+				{
 					"slug": "content",
-					"label": "結果詳細・画像",
+					"label": "結果詳細・補足",
 					"type": "portableText",
 					"searchable": true
 				}
@@ -141,7 +173,13 @@
 			"label": "ギャラリー",
 			"labelSingular": "ギャラリー",
 			"urlPattern": "/gallery/{slug}",
-			"supports": ["drafts", "revisions", "preview", "search", "seo"],
+			"supports": [
+				"drafts",
+				"revisions",
+				"preview",
+				"search",
+				"seo"
+			],
 			"fields": [
 				{
 					"slug": "title",
@@ -157,13 +195,23 @@
 					"required": true
 				},
 				{
+					"slug": "event_date",
+					"label": "開催日",
+					"type": "string"
+				},
+				{
 					"slug": "cover_image",
 					"label": "カバー画像",
 					"type": "image"
 				},
 				{
+					"slug": "cover_src",
+					"label": "移行カバー画像パス",
+					"type": "string"
+				},
+				{
 					"slug": "photo_count_label",
-					"label": "写真枚数メモ",
+					"label": "写真枚数",
 					"type": "string"
 				},
 				{
@@ -172,8 +220,13 @@
 					"type": "text"
 				},
 				{
+					"slug": "sections",
+					"label": "セクション別写真一覧",
+					"type": "json"
+				},
+				{
 					"slug": "content",
-					"label": "写真一覧",
+					"label": "追加写真（PortableText）",
 					"type": "portableText"
 				}
 			]
@@ -183,7 +236,12 @@
 			"label": "練習会",
 			"labelSingular": "練習会",
 			"urlPattern": "/practice",
-			"supports": ["drafts", "revisions", "preview", "search"],
+			"supports": [
+				"drafts",
+				"revisions",
+				"preview",
+				"search"
+			],
 			"fields": [
 				{
 					"slug": "title",
@@ -215,6 +273,11 @@
 					"type": "string"
 				},
 				{
+					"slug": "description",
+					"label": "紹介文",
+					"type": "text"
+				},
+				{
 					"slug": "individual_form_url",
 					"label": "個人申込フォームURL",
 					"type": "url"
@@ -237,7 +300,11 @@
 			"label": "スケジュール",
 			"labelSingular": "スケジュール",
 			"urlPattern": "/schedule",
-			"supports": ["drafts", "revisions", "preview"],
+			"supports": [
+				"drafts",
+				"revisions",
+				"preview"
+			],
 			"fields": [
 				{
 					"slug": "fiscal_year",
@@ -280,7 +347,13 @@
 			"label": "固定ページ",
 			"labelSingular": "固定ページ",
 			"urlPattern": "/{slug}",
-			"supports": ["drafts", "revisions", "preview", "search", "seo"],
+			"supports": [
+				"drafts",
+				"revisions",
+				"preview",
+				"search",
+				"seo"
+			],
 			"fields": [
 				{
 					"slug": "title",
@@ -303,13 +376,41 @@
 			"name": "primary",
 			"label": "メインナビゲーション",
 			"items": [
-				{ "type": "custom", "label": "ホーム", "url": "/" },
-				{ "type": "custom", "label": "大会申し込み＆お知らせ", "url": "/events" },
-				{ "type": "custom", "label": "大会結果", "url": "/results" },
-				{ "type": "custom", "label": "ギャラリー", "url": "/gallery" },
-				{ "type": "custom", "label": "練習会", "url": "/practice" },
-				{ "type": "custom", "label": "スケジュール", "url": "/schedule" },
-				{ "type": "custom", "label": "お問い合わせ", "url": "/contact" }
+				{
+					"type": "custom",
+					"label": "ホーム",
+					"url": "/"
+				},
+				{
+					"type": "custom",
+					"label": "大会申し込み＆お知らせ",
+					"url": "/events"
+				},
+				{
+					"type": "custom",
+					"label": "大会結果",
+					"url": "/results"
+				},
+				{
+					"type": "custom",
+					"label": "ギャラリー",
+					"url": "/gallery"
+				},
+				{
+					"type": "custom",
+					"label": "練習会",
+					"url": "/practice"
+				},
+				{
+					"type": "custom",
+					"label": "スケジュール",
+					"url": "/schedule"
+				},
+				{
+					"type": "custom",
+					"label": "お問い合わせ",
+					"url": "/contact"
+				}
 			]
 		}
 	],
@@ -320,7 +421,7 @@
 				"slug": "tamana-marathon-49-entry",
 				"status": "published",
 				"data": {
-					"title": "『第49回玉名市民マラソン大会』申し込み開始",
+					"title": "『第49回玉名市民マラソン大会』申し込み開始。",
 					"published_date": "2026.10.29.",
 					"category_label": "大会案内",
 					"link_url": "/events"
@@ -331,7 +432,7 @@
 				"slug": "kumanichi-ekiden-selection",
 				"status": "published",
 				"data": {
-					"title": "『郡市対抗熊日駅伝』選手(男女)選考要項掲載",
+					"title": "『郡市対抗熊日駅伝』選手(男女)選考要項掲載。",
 					"published_date": "2026.10.15.",
 					"category_label": "選考会",
 					"link_url": "/events"
@@ -342,10 +443,10 @@
 				"slug": "kanakuri-ekiden-54-result",
 				"status": "published",
 				"data": {
-					"title": "『第54回金栗駅伝大会』大会結果掲載",
+					"title": "『第54回金栗駅伝大会』大会結果掲載。",
 					"published_date": "2026.03.18.",
 					"category_label": "大会結果",
-					"link_url": "/results"
+					"link_url": "/results/kanakuri-ekiden-2026"
 				}
 			},
 			{
@@ -353,7 +454,7 @@
 				"slug": "tamana-marathon-48-result",
 				"status": "published",
 				"data": {
-					"title": "『第48回玉名市民マラソン大会』大会結果掲載",
+					"title": "『第48回玉名市民マラソン大会』大会結果掲載。",
 					"published_date": "2025.12.01.",
 					"category_label": "大会結果",
 					"link_url": "/results"
@@ -375,10 +476,10 @@
 				"slug": "tamana-champ-47-gallery",
 				"status": "published",
 				"data": {
-					"title": "『第４７回玉名陸上競技選手権大会』写真掲載",
+					"title": "『第４７回玉名陸上競技選手権大会』写真掲載。",
 					"published_date": "2025.08.07.",
 					"category_label": "ギャラリー",
-					"link_url": "/gallery"
+					"link_url": "/gallery/tamana-championship-2025-photos"
 				}
 			},
 			{
@@ -386,10 +487,10 @@
 				"slug": "tamana-champ-47-result",
 				"status": "published",
 				"data": {
-					"title": "『第４７回玉名陸上競技選手権大会』大会結果を掲載",
+					"title": "『第４７回玉名陸上競技選手権大会』大会結果を掲載。",
 					"published_date": "2025.08.05.",
 					"category_label": "大会結果",
-					"link_url": "/results"
+					"link_url": "/results/tamana-championship-2025"
 				}
 			},
 			{
@@ -397,10 +498,10 @@
 				"slug": "kanakuri-ekiden-53-gallery",
 				"status": "published",
 				"data": {
-					"title": "『第５３回金栗駅伝大会』写真を掲載",
+					"title": "『第５３回金栗駅伝大会』写真を掲載致しました。",
 					"published_date": "2025.03.11.",
 					"category_label": "ギャラリー",
-					"link_url": "/gallery"
+					"link_url": "/gallery/kanakuri-ekiden-2025-photos"
 				}
 			},
 			{
@@ -408,10 +509,10 @@
 				"slug": "kanakuri-ekiden-53-result",
 				"status": "published",
 				"data": {
-					"title": "『第５３回金栗駅伝大会』結果を掲載",
+					"title": "『第５３回金栗駅伝大会』結果を掲載致しました。",
 					"published_date": "2025.03.10.",
 					"category_label": "大会結果",
-					"link_url": "/results"
+					"link_url": "/results/kanakuri-ekiden-2025"
 				}
 			}
 		],
@@ -421,16 +522,39 @@
 				"slug": "tamana-yearend-selection-2026",
 				"status": "published",
 				"data": {
-					"title": "玉名市年末選考会（郡市対抗熊日駅伝 第二次選考）",
-					"event_date": "令和8年12月30日（水）",
-					"venue": "おおはまふれあいセンター ／ 玉名いだてんマラソンコース",
-					"details": "種目別競技時間：中1男女 3km、中学生男女 4km、高校・一般男子 7km。集合時間・受付詳細は申込フォームをご確認ください。",
-					"entry_form_url": "https://docs.google.com/forms/d/e/1FAIpQLSc2n0245NcRh1XPdVxsE7DJnscx3kA98M7mV3kZWS7F-31Sig/viewform?usp=header",
+					"title": "＼　玉名市年末選考会　／",
+					"event_date": "令和8年12月30日（水） 集合 9:00 ／ 終了 12:30（予定）",
+					"venue": "おおはまふれあいセンター（選考は玉名いだてんマラソンコース）",
+					"details": "本年度も2月14日の郡市対抗熊日駅伝にむけて、玉名市一丸となって挑みたいと思います。先日の玉名市民マラソン大会はご参加ありがとうございました。引き続き、第二次選考を行います。年末の忙しい時期ではありますが、ご参加よろしくお願い致します。\n\n【競技時間】\n・中１男女：10時20分～ 3km\n・中学生男子・女子：10時35分～ 4km\n・高校・一般男子：11時00分～ 7km",
+					"entry_form_url": "https://docs.google.com/forms/d/e/1FAIpQLSc2n0245NcRh1XPdVxsE7DJnscx3kA98M7mV3kZWS7F-31Sig/viewform?usp=header"
+				}
+			},
+			{
+				"id": "event-kumanichi-criteria-2026",
+				"slug": "kumanichi-ekiden-selection-criteria",
+				"status": "published",
+				"data": {
+					"title": "【郡市対抗熊日駅伝　玉名市選考基準】",
+					"event_date": "令和8年度 郡市対抗熊日駅伝大会に向けて",
+					"venue": "指定大会・玉名市年末選考会",
+					"details": "今年度も熊日駅伝に向けて、玉名市一丸となって挑みたいと思っています。例年通り、指定した大会・選考会から選手を選出する予定です。選考基準の詳細は以下の選考要項をご確認ください。ご参加よろしくお願いいたします。",
 					"guideline_pdf_url": "https://drive.google.com/file/d/14ZoLh5wT3pvyzrV-JjLwqKDVizjXTlsg/view?usp=drive_link"
 				}
 			}
 		],
 		"results": [
+			{
+				"id": "result-marathon-2026",
+				"slug": "tamana-marathon-2026",
+				"status": "published",
+				"data": {
+					"title": "第49回玉名市民マラソン大会",
+					"year": 2026,
+					"event_date": "2026年11月29日（日）",
+					"summary": "第49回玉名市民マラソン大会の公式結果（PDF）です。",
+					"pdf_url": "https://drive.google.com/file/d/1DxfrBTcECZG3v_7QObU9uy7paMmlcjeh/view?usp=drive_link"
+				}
+			},
 			{
 				"id": "result-kanakuri-2026",
 				"slug": "kanakuri-ekiden-2026",
@@ -438,8 +562,76 @@
 				"data": {
 					"title": "第54回金栗駅伝大会",
 					"year": 2026,
-					"event_date": "2026年3月",
-					"summary": "第54回金栗駅伝大会の公式結果です。管理画面から結果画像・PDFを追加できます。"
+					"event_date": "2026年3月15日（日）",
+					"summary": "第54回金栗駅伝大会の各部門別結果および総合成績です。",
+					"pdf_groups": [
+						{
+							"group": "【１部】",
+							"items": [
+								{
+									"label": "小学男子",
+									"url": "https://drive.google.com/file/d/1JsrxgbdUhEX6rfUF2Mvxbl0IJR9oXHXa/view?usp=drive_link"
+								},
+								{
+									"label": "小学女子",
+									"url": "https://drive.google.com/file/d/1fwfj124R_sM00bGrcwtyZ8JaJYTia7Pp/view?usp=drive_link"
+								}
+							]
+						},
+						{
+							"group": "【２部】",
+							"items": [
+								{
+									"label": "中学女子",
+									"url": "https://drive.google.com/file/d/1h8DhXmsHGckQSDYLXwhlbi48lfHor5OD/view?usp=drive_link"
+								}
+							]
+						},
+						{
+							"group": "【３部】",
+							"items": [
+								{
+									"label": "中学男子",
+									"url": "https://drive.google.com/file/d/1winisE0r0L033AmXY4LT70KVk7UIgV8u/view?usp=drive_link"
+								}
+							]
+						},
+						{
+							"group": "【４部】",
+							"items": [
+								{
+									"label": "混合中学男女",
+									"url": "https://drive.google.com/file/d/13493gO9iFfg67EYkhcaHGnAJDdHf7r35/view?usp=drive_link"
+								},
+								{
+									"label": "混合高校・一般男女",
+									"url": "https://drive.google.com/file/d/1qhlXXBDacuzFRVWuSi6XLBML6HBkwSTP/view?usp=drive_link"
+								}
+							]
+						},
+						{
+							"group": "【５部】",
+							"items": [
+								{
+									"label": "高校男子",
+									"url": "https://drive.google.com/file/d/12hqi2lBBhgI7wIEaEwAUJdoO3Ekd1Ajy/view?usp=drive_link"
+								},
+								{
+									"label": "一般男子",
+									"url": "https://drive.google.com/file/d/1_op3VYhcT5kolNh49bJS9IJkose2FKn_/view?usp=drive_link"
+								}
+							]
+						},
+						{
+							"group": "【総合成績】",
+							"items": [
+								{
+									"label": "記録（まとめ）",
+									"url": "https://drive.google.com/file/d/1HarNhjFN5xc77KIMVS9ctdroHNy2KIUY/view?usp=drive_link"
+								}
+							]
+						}
+					]
 				}
 			},
 			{
@@ -449,8 +641,9 @@
 				"data": {
 					"title": "第48回玉名市民マラソン大会",
 					"year": 2025,
-					"event_date": "2025年11月",
-					"summary": "第48回玉名市民マラソン大会の大会結果です。"
+					"event_date": "2025年11月30日（日）",
+					"summary": "第48回玉名市民マラソン大会の公式結果（PDF）です。",
+					"pdf_url": "https://drive.google.com/file/d/1gMeOyWNPAGuEMjkGtxoSPhWp8SePXzQG/view?usp=drive_link"
 				}
 			},
 			{
@@ -460,8 +653,19 @@
 				"data": {
 					"title": "第47回玉名陸上競技選手権大会",
 					"year": 2025,
-					"event_date": "2025年8月",
-					"summary": "第47回玉名陸上競技選手権大会の大会結果です。"
+					"event_date": "2025年8月2日（土）",
+					"summary": "2025年8月2日(土) 桃田運動公園にて開催致しました。暑い中、たくさんのご参加ありがとうございました。",
+					"pdf_groups": [
+						{
+							"group": "【大会結果】",
+							"items": [
+								{
+									"label": "リザルト（PDF）",
+									"url": "https://drive.google.com/file/d/1H-Pdc9VTKsXHhvAX9TZirzD8MgAgMgtT/view?usp=drive_link"
+								}
+							]
+						}
+					]
 				}
 			},
 			{
@@ -471,8 +675,552 @@
 				"data": {
 					"title": "第53回金栗駅伝大会",
 					"year": 2025,
-					"event_date": "2025年3月",
-					"summary": "第53回金栗駅伝大会の大会結果です。"
+					"event_date": "2025年3月9日（日）",
+					"summary": "2025年3月9日絶好の天気の中、金栗駅伝大会が行われました。今回は43チームの参加がありました。皆様のご協力のおかげで、スムーズに大会を進めることが出来ました。ご参加、応援、また、お手伝い等ありがとうございました。",
+					"pdf_groups": [
+						{
+							"group": "【１部】",
+							"items": [
+								{
+									"label": "小学男子",
+									"url": "https://drive.google.com/file/d/1xEmK1PbOlU2b_cnSlb4SocTf2Mup0T2i/view?usp=drive_link"
+								},
+								{
+									"label": "小学女子",
+									"url": "https://drive.google.com/file/d/1hAMWqG0HbQ5hdYBrC7b7v1sTIUtWVj4y/view?usp=drive_link"
+								}
+							]
+						},
+						{
+							"group": "【２～４部】",
+							"items": [
+								{
+									"label": "中学男子",
+									"url": "https://drive.google.com/file/d/1_VSnlxpQGpZQVT2zdAbxrWfq0bmxCIoW/view?usp=drive_link"
+								},
+								{
+									"label": "中学女子",
+									"url": "https://drive.google.com/file/d/1kqXnh5_S5DpToIBPIfQc13poZQEWGKGM/view?usp=drive_link"
+								},
+								{
+									"label": "混合（中学男女）",
+									"url": "https://drive.google.com/file/d/1nLtJiv_8qa9pfl0ahtUHjbpyfU3W6c1m/view?usp=drive_link"
+								},
+								{
+									"label": "混合（高校一般男女）",
+									"url": "https://drive.google.com/file/d/1CB0ypJCRsKjZukSDUmQjbskty6VACjef/view?usp=drive_link"
+								}
+							]
+						},
+						{
+							"group": "【５部】",
+							"items": [
+								{
+									"label": "高校男子",
+									"url": "https://drive.google.com/file/d/1WDyupGGEdFLA6_eoIJheKMaSKZxNtC4W/view?usp=drive_link"
+								},
+								{
+									"label": "一般男子",
+									"url": "https://drive.google.com/file/d/1WNaOMR8_rlPtvok_P6QDtwGvn4SbtkKb/view?usp=drive_link"
+								}
+							]
+						}
+					]
+				}
+			},
+			{
+				"id": "result-marathon-2024",
+				"slug": "tamana-marathon-2024",
+				"status": "published",
+				"data": {
+					"title": "第47回玉名市民マラソン大会",
+					"year": 2024,
+					"event_date": "2024年11月24日（日）",
+					"summary": "2024年11月24日（日）玉名市横島町にて『玉名市民マラソン大会』が開催されました。",
+					"awards": "＼最優秀選手賞／ 米村和真（有明中学校） 5km 16′10″（大会新記録）",
+					"pdf_groups": [
+						{
+							"group": "【２ｋｍ】",
+							"items": [
+								{
+									"label": "小学男子",
+									"url": "https://drive.google.com/file/d/1KBsG6k5rU9oFl6SP-UpbmJn4EQNd6doc/view?usp=drive_link"
+								},
+								{
+									"label": "小学女子",
+									"url": "https://drive.google.com/file/d/1Px_XMe4Dl7oJGjPDQsbidrAOz1LWy77y/view?usp=drive_link"
+								}
+							]
+						},
+						{
+							"group": "【３ｋｍ】",
+							"items": [
+								{
+									"label": "中学女子・高校女子・一般女子",
+									"url": "https://drive.google.com/file/d/12co02uvuCe7CSiZFnHoQyHujaILRXrqb/view?usp=drive_link"
+								}
+							]
+						},
+						{
+							"group": "【５ｋｍ】",
+							"items": [
+								{
+									"label": "中学男子・一般男子",
+									"url": "https://drive.google.com/file/d/1NtxkywnN2of0P1riY0LI8FhfHVflxp8p/view?usp=drive_link"
+								}
+							]
+						},
+						{
+							"group": "【１０ｋｍ】",
+							"items": [
+								{
+									"label": "高校男子・一般男子",
+									"url": "https://drive.google.com/file/d/1cVAzVHPMEa20D9Z1_y4_9ICh_UBHKBFL/view?usp=drive_link"
+								}
+							]
+						}
+					]
+				}
+			},
+			{
+				"id": "result-champ-2024",
+				"slug": "tamana-championship-2024",
+				"status": "published",
+				"data": {
+					"title": "第46回玉名陸上競技選手権大会",
+					"year": 2024,
+					"event_date": "2024年8月3日（土）",
+					"summary": "※移行元サイトにて結果ページが未掲載（404）のため、現在準備中です。",
+					"is_unavailable": true
+				}
+			},
+			{
+				"id": "result-kanakuri-2024",
+				"slug": "kanakuri-ekiden-2024",
+				"status": "published",
+				"data": {
+					"title": "第52回金栗駅伝大会",
+					"year": 2024,
+					"event_date": "2024年3月10日（日）",
+					"summary": "2024年3月10日（日）好天の中の金栗駅伝大会となりました。",
+					"awards": "＼最優秀選手賞／ 有田 大将 さん（ARITA UNITED）／ 5部：一般男子 5区（5.3km） 16'25\"",
+					"pdf_groups": [
+						{
+							"group": "【部門別結果】",
+							"items": [
+								{
+									"label": "小学男子",
+									"url": "https://drive.google.com/file/d/13qtN6bDH-ovwHMSHLzeDwR6RwRQ7Drm-/view?usp=drive_link"
+								},
+								{
+									"label": "小学女子",
+									"url": "https://drive.google.com/file/d/1vgoIA2XhkAb36I9fkAlGN8itxckP2-uE/view?usp=drive_link"
+								},
+								{
+									"label": "中学男子",
+									"url": "https://drive.google.com/file/d/1_swPD5fUAVJch8JoAysuhCQJaWFEPgDl/view?usp=drive_link"
+								},
+								{
+									"label": "中学女子",
+									"url": "https://drive.google.com/file/d/10UFf5SPBF5cjK1HDA-PUjG62OO3stPyI/view?usp=drive_link"
+								},
+								{
+									"label": "混合（中学男女）",
+									"url": "https://drive.google.com/file/d/1mQlLfhM21A0zfCuv-zSJKrs2W_Cshmpn/view?usp=drive_link"
+								},
+								{
+									"label": "高校男子",
+									"url": "https://drive.google.com/file/d/1TWjdLN1Yt0oWeEbRrtm4pz2TFPaHCPfU/view?usp=drive_link"
+								},
+								{
+									"label": "一般男子",
+									"url": "https://drive.google.com/file/d/1Z2ZLOtFYpccPmNh1kbkvGqzwmF65lxfD/view?usp=drive_link"
+								}
+							]
+						}
+					]
+				}
+			},
+			{
+				"id": "result-marathon-2023",
+				"slug": "tamana-marathon-2023",
+				"status": "published",
+				"data": {
+					"title": "第46回玉名市民マラソン大会",
+					"year": 2023,
+					"event_date": "2023年11月26日（日）",
+					"summary": "2023年11月26日（日）第46回玉名市民マラソン大会を横島町にて開催いたしました。",
+					"awards": "＼最優秀選手賞／ 池田真大 様（千原台高校）／ 10km記録 30'46\"",
+					"pdf_groups": [
+						{
+							"group": "２ｋｍ 【小学男子】",
+							"items": [
+								{
+									"label": "３年以下の部",
+									"url": "https://drive.google.com/file/d/1AN5vf5ASOZdjuvin6_IGJKgvtcHKIHu4/view?usp=drive_link"
+								},
+								{
+									"label": "４年の部",
+									"url": "https://drive.google.com/file/d/1LkaFjxxtCmOvWEa6DSN4uZr_oVUE0nep/view?usp=drive_link"
+								},
+								{
+									"label": "5年の部",
+									"url": "https://drive.google.com/file/d/1kKQR4TNRqQRNNuUSv-Q0NmyMNE09XseX/view?usp=drive_link"
+								},
+								{
+									"label": "６年の部",
+									"url": "https://drive.google.com/file/d/1LubLSprmhzPfrq1I_LN0HzYFtAP5c9-y/view?usp=drive_link"
+								}
+							]
+						},
+						{
+							"group": "２ｋｍ 【小学女子】",
+							"items": [
+								{
+									"label": "３年以下の部",
+									"url": "https://drive.google.com/file/d/1-C-CJzSfXUFGqXFQ8xujShmQzQCsKlcE/view?usp=drive_link",
+									"broken": true
+								},
+								{
+									"label": "4年の部",
+									"url": "https://drive.google.com/file/d/1tvOJOu1Vc-VwH2nfcHJvFGgeNHkJzidc/view?usp=drive_link",
+									"broken": true
+								},
+								{
+									"label": "5年の部",
+									"url": "https://drive.google.com/file/d/1_v4ujv6e7SvS13dddF3sWD-UoYYW9b4A/view?usp=drive_link"
+								},
+								{
+									"label": "6年の部",
+									"url": "https://drive.google.com/file/d/17cQXOXLZwSDP1QopUc0WZKIG5gcJM_s8/view?usp=drive_link"
+								}
+							]
+						},
+						{
+							"group": "３ｋｍ",
+							"items": [
+								{
+									"label": "中学女子の部",
+									"url": "https://drive.google.com/file/d/18LaWVeUSJnwGagQlCLUWqytYtw-R3ISF/view?usp=drive_link"
+								}
+							]
+						},
+						{
+							"group": "５ｋｍ",
+							"items": [
+								{
+									"label": "中学男子の部",
+									"url": "https://drive.google.com/file/d/1YZYhQDNuZn1X8Zsn8Ron9u8iw6yJjbNb/view?usp=drive_link"
+								},
+								{
+									"label": "一般男子５０歳以上の部",
+									"url": "https://drive.google.com/file/d/1WjOSvf2gh5spKnblwimuBgoyy84Bzrbz/view?usp=drive_link"
+								}
+							]
+						},
+						{
+							"group": "１０ｋｍ",
+							"items": [
+								{
+									"label": "高校男子の部",
+									"url": "https://drive.google.com/file/d/1lTr9a1IBK8vD0HLFq8z37fk5ucKvOyrI/view?usp=drive_link"
+								},
+								{
+									"label": "一般男子３９歳以下の部",
+									"url": "https://drive.google.com/file/d/1SSXQkGMlTbz_vPG4gruIevYIzIMnUFCC/view?usp=drive_link"
+								},
+								{
+									"label": "一般男子40歳代の部",
+									"url": "https://drive.google.com/file/d/1CI0PVxafNSCY4hTTVAlGHj4k7-uGrrln/view?usp=drive_link"
+								},
+								{
+									"label": "一般男子５０歳以上の部",
+									"url": "https://drive.google.com/file/d/1hCW8GBQf3Se6tWzkWeXTqplPN7yYBxQB/view?usp=drive_link"
+								}
+							]
+						}
+					]
+				}
+			},
+			{
+				"id": "result-champ-2023",
+				"slug": "tamana-championship-2023",
+				"status": "published",
+				"data": {
+					"title": "第45回玉名陸上競技選手権大会",
+					"year": 2023,
+					"event_date": "2023年8月5日（土）",
+					"summary": "2023年8月5日（土）、桃田運動公園金栗にて、第45回玉名陸上競技選手権大会を開催致しました。",
+					"awards": "＼最優秀選手賞／ 宮田大貴（天水中学校 3年）\n＼優秀選手賞／ 鹿子木歩（玉名高校附属中学校 1年）",
+					"pdf_groups": [
+						{
+							"group": "【100m予選】",
+							"items": [
+								{
+									"label": "男子（中学１年）",
+									"url": "https://drive.google.com/file/d/1NBGBUg32-V4z83XpME7DNx7fwPvjGHmL/view?usp=drive_link"
+								},
+								{
+									"label": "男子（中学代表）",
+									"url": "https://drive.google.com/file/d/1F5N_ltbzfCWtqco9AdfHHelWAeYhjEQt/view?usp=drive_link"
+								},
+								{
+									"label": "女子（中学代表）",
+									"url": "https://drive.google.com/file/d/1BA0IHI_cOoKuzlWQgiLqTsKUtFn6Hfun/view?usp=drive_link"
+								},
+								{
+									"label": "女子（中学1年）",
+									"url": "https://drive.google.com/file/d/1zvf24ZQVHBVZgZpBZylQMMBhUfkhOsBD/view?usp=drive_link"
+								}
+							]
+						},
+						{
+							"group": "【100m決勝】",
+							"items": [
+								{
+									"label": "男子（小学）",
+									"url": "https://drive.google.com/file/d/16ebuZ6f_I2MtEiUbBxpWq4K4y0l4PcUT/view?usp=drive_link"
+								},
+								{
+									"label": "女子（小学）",
+									"url": "https://drive.google.com/file/d/1Eb579wBDwnpplHH19ioAQ6kjk0q4BD5_/view?usp=drive_link"
+								},
+								{
+									"label": "男子（中学1年、中学代表）",
+									"url": "https://drive.google.com/file/d/10dNYjqYiQDKbOO0I1lTGAm1WpwuFI2qH/view?usp=drive_link"
+								},
+								{
+									"label": "女子（中学1年、中学代表、高校）",
+									"url": "https://drive.google.com/file/d/1kMlQJpZCk2MPKdMzMQzaBkyt9cv4nEdt/view?usp=drive_link"
+								}
+							]
+						},
+						{
+							"group": "【800m決勝】",
+							"items": [
+								{
+									"label": "男子（小学）",
+									"url": "https://drive.google.com/file/d/1mliGv9-KyS5BGzkiA9jGtNTBT5qkA3sw/view?usp=drive_link"
+								},
+								{
+									"label": "女子（小学）",
+									"url": "https://drive.google.com/file/d/1IgtRq0_dxWNDpC0hETa-5WD8cjA8PhpN/view?usp=drive_link"
+								},
+								{
+									"label": "女子（中学１年、中学代表）",
+									"url": "https://drive.google.com/file/d/1WrRnPv9asLCLfIH8-UG-MXmR8pBkstKG/view?usp=drive_link"
+								}
+							]
+						},
+						{
+							"group": "【1500m決勝】",
+							"items": [
+								{
+									"label": "男子（中学１年）",
+									"url": "https://drive.google.com/file/d/10v7MFGVxdw1cMqY61IkIRhN4D3JDKBbY/view?usp=drive_link"
+								},
+								{
+									"label": "男子（中学代表）",
+									"url": "https://drive.google.com/file/d/1m9MwvcLM56EJbIV_ea1LovmGGlnZHPHw/view?usp=drive_link"
+								},
+								{
+									"label": "男子（高校、一般）",
+									"url": "https://drive.google.com/file/d/1vzUH-B8xRT5swXaqkzxQZTxX6IiJWFh0/view?usp=drive_link"
+								},
+								{
+									"label": "女子（中学、高校）",
+									"url": "https://drive.google.com/file/d/1SdVYsNFlFeMLXW2YR_ZmWv8FGPZDzNZf/view?usp=drive_link"
+								}
+							]
+						},
+						{
+							"group": "【3000m決勝】",
+							"items": [
+								{
+									"label": "男子（中学、一般）",
+									"url": "https://drive.google.com/file/d/15OsyWxs38VfifTX2Eyis0iOODIRUT8SQ/view?usp=drive_link"
+								}
+							]
+						},
+						{
+							"group": "【走幅跳決勝】",
+							"items": [
+								{
+									"label": "男女（小学・中学・高校）",
+									"url": "https://drive.google.com/file/d/1gh_g27bWgm2FybqXm3L8kZixFVtgkMfS/view?usp=drive_link"
+								}
+							]
+						}
+					]
+				}
+			},
+			{
+				"id": "result-kanakuri-2023",
+				"slug": "kanakuri-ekiden-2023",
+				"status": "published",
+				"data": {
+					"title": "第51回金栗駅伝大会",
+					"year": 2023,
+					"event_date": "2023年3月13日（日）",
+					"summary": "2023年3月12日（日）たすけあいの里・小田（小田小学校）を拠点として、金栗駅伝大会が4年ぶりに開催されました。※記録集計の間違いや遅れにつきましてお詫び申し上げます。",
+					"awards": "【最優秀選手賞】 専修大学玉名高等学校 マイナ・ダンカン さん",
+					"pdf_groups": [
+						{
+							"group": "【１部】",
+							"items": [
+								{
+									"label": "小学男子",
+									"url": "https://drive.google.com/file/d/1oGFNxDsmOrK7UsmZoQbr_HuB7UEbklGy/view?usp=drive_link"
+								},
+								{
+									"label": "小学女子",
+									"url": "https://drive.google.com/file/d/1yztn6Csd7C415U7SDbOio45zgTdZR89U/view?usp=drive_link"
+								}
+							]
+						},
+						{
+							"group": "【２部】",
+							"items": [
+								{
+									"label": "高校・一般女子",
+									"url": "https://drive.google.com/file/d/1WfE_0eZBjwIMfCoe-7ZTJSj07-BniIzQ/view?usp=drive_link"
+								},
+								{
+									"label": "中学女子",
+									"url": "https://drive.google.com/file/d/12FteeFkC9q0M97mZmt1GcPwD22SHe8KS/view?usp=drive_link"
+								}
+							]
+						},
+						{
+							"group": "【３部】",
+							"items": [
+								{
+									"label": "中学男子",
+									"url": "https://drive.google.com/file/d/1KMeBPRuXNZ5_nmgMOPesH8IVP5ju0WLa/view?usp=drive_link"
+								}
+							]
+						},
+						{
+							"group": "【４部】",
+							"items": [
+								{
+									"label": "混合：中学男女",
+									"url": "https://drive.google.com/file/d/1OKx62p1hVu2tU2gWhQ8uBbBYVDP_IAp4/view?usp=drive_link"
+								},
+								{
+									"label": "混合：高校・一般男女",
+									"url": "https://drive.google.com/file/d/1Jq9YEeLnnfMbco6WSHvKL19Z2bQHmw3m/view?usp=drive_link"
+								}
+							]
+						},
+						{
+							"group": "【５部】",
+							"items": [
+								{
+									"label": "高校男子",
+									"url": "https://drive.google.com/file/d/16sxmcDWzljpr6FlRhrAAthajSnfHBd5Y/view?usp=drive_link"
+								},
+								{
+									"label": "一般男子",
+									"url": "https://drive.google.com/file/d/1XQZT_Xe8R6dUzYSYap2lupOGvk2OoBT0/view?usp=drive_link"
+								}
+							]
+						}
+					]
+				}
+			},
+			{
+				"id": "result-marathon-2022",
+				"slug": "tamana-marathon-2022",
+				"status": "published",
+				"data": {
+					"title": "玉名市民マラソン大会（2022）",
+					"year": 2022,
+					"event_date": "2022年11月27日（日）",
+					"summary": "2022年11月27日（日）に玉名市横島町で行われました。",
+					"pdf_groups": [
+						{
+							"group": "２ｋｍ（小学男子）",
+							"items": [
+								{
+									"label": "小学男子３年以下の部",
+									"url": "https://drive.google.com/file/d/1f_CQKM44iv8YBbaUIWQQV6RyoEmAbKVq/view?usp=drive_link"
+								},
+								{
+									"label": "小学男子４年の部",
+									"url": "https://drive.google.com/file/d/18BQuatjyhBajlMnehBzdvbOi-81lQpJ5/view?usp=drive_link"
+								},
+								{
+									"label": "小学男子５年の部",
+									"url": "https://drive.google.com/file/d/1gC3uY0dTwrn9ePkEfWARK-YuVFEGZgL7/view?usp=drive_link"
+								},
+								{
+									"label": "小学男子6年の部",
+									"url": "https://drive.google.com/file/d/1gIgC1ssGWahFJEyqOLq0xX5xSJx6xFoH/view?usp=drive_link"
+								}
+							]
+						},
+						{
+							"group": "２ｋｍ（小学女子）",
+							"items": [
+								{
+									"label": "小学女子３年以下の部",
+									"url": "https://drive.google.com/file/d/1sVsNiN6_Dk_5Zot4id6NfL1hJkfMXybh/view?usp=drive_link"
+								},
+								{
+									"label": "小学女子4年の部",
+									"url": "https://drive.google.com/file/d/10ACpsyHZlG92lLIEGVL2FH3THdCx5IKk/view?usp=drive_link"
+								},
+								{
+									"label": "小学女子５年の部",
+									"url": "https://drive.google.com/file/d/1usG09xftlW7n4TuIt8OGTVn7y9xDfznA/view?usp=drive_link"
+								},
+								{
+									"label": "小学女子６年の部",
+									"url": "https://drive.google.com/file/d/17fCeUHqU826Q-c0q-suM8YEx4SLq62wO/view?usp=drive_link"
+								}
+							]
+						},
+						{
+							"group": "３ｋｍ",
+							"items": [
+								{
+									"label": "３ｋｍ中学女子の部",
+									"url": "https://drive.google.com/file/d/16SW4feEl3s6OotQ5Qd23I313He7t-xAw/view?usp=drive_link"
+								}
+							]
+						},
+						{
+							"group": "５ｋｍ",
+							"items": [
+								{
+									"label": "５ｋ中学男子の部",
+									"url": "https://drive.google.com/file/d/1D1hzvnHkAkNmhkv0RIjBoVHggnpr6g_o/view?usp=drive_link"
+								},
+								{
+									"label": "５ｋｍ一般男子５０歳未満の部",
+									"url": "https://drive.google.com/file/d/1D4B94tZS1hy9OZM0bqP0c4oep45hBD4s/view?usp=drive_link"
+								}
+							]
+						},
+						{
+							"group": "１０ｋｍ",
+							"items": [
+								{
+									"label": "１０ｋｍ高校の部",
+									"url": "https://drive.google.com/file/d/1pcLY3p3esyYsTSiEY4St1FIkB_MtJgRD/view?usp=drive_link"
+								},
+								{
+									"label": "１０ｋｍ一般男子５０歳未満の部",
+									"url": "https://drive.google.com/file/d/1M1sZCBVKe4FSVPlnu-f8UcIW-7t1AFKj/view?usp=drive_link"
+								},
+								{
+									"label": "１０ｋｍ一般男子５０歳以上の部",
+									"url": "https://drive.google.com/file/d/1GmsbXWYiw00y3gGgq85uLVNk2X8n63a2/view?usp=drive_link"
+								}
+							]
+						}
+					]
 				}
 			}
 		],
@@ -484,8 +1232,397 @@
 				"data": {
 					"title": "第47回玉名陸上競技選手権大会",
 					"year": 2025,
-					"photo_count_label": "96枚（R2メディアへ順次アップロード対応）",
-					"notes": "写真の保存は自由ですが、SNS等での公開によるトラブルについて当協会は責任を負いかねます。"
+					"event_date": "2025年8月2日（土）",
+					"cover_src": "/media/gallery/tamana-championship-2025-photos/photo-001.jpg",
+					"photo_count_label": "95枚",
+					"notes": "お届けしたい写真がたくさんで、読み込み・容量の関係上、画像を圧縮しているため画質が落ちている場合があります。元の画像（圧縮前）をご希望の方は、メールまたは Instagram にメッセージをお送りください。",
+					"sections": [
+						{
+							"heading": "【短距離】",
+							"photos": [
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-001.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 1"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-002.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 2"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-003.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 3"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-004.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 4"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-005.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 5"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-006.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 6"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-007.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 7"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-008.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 8"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-009.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 9"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-010.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 10"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-011.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 11"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-012.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 12"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-013.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 13"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-014.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 14"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-015.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 15"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-016.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 16"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-017.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 17"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-018.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 18"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-019.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 19"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-020.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 20"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-021.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 21"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-022.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 22"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-023.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 23"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-024.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 24"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-025.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 25"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-026.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 26"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-027.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 27"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-028.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 28"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-029.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 29"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-030.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 30"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-031.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 31"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-032.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 32"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-033.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 33"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-034.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 34"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-035.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 35"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-036.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 36"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-037.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 37"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-038.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 38"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-039.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 39"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-040.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 40"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-041.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 41"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-042.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 42"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-043.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 43"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-044.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 44"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-045.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 45"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-046.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 46"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-047.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 47"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-048.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 48"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-049.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 49"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-050.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 50"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-051.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 51"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-052.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 52"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-053.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 53"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-054.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 54"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-055.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 55"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-056.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 56"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-057.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 57"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-058.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 58"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-059.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 59"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-060.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 60"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-061.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 61"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-062.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 62"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-063.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 63"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-064.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 64"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-065.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 65"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-066.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 66"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-067.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 67"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-068.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 68"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-069.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 69"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-070.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 70"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-071.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 71"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-072.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 72"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-073.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 73"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-074.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 74"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-075.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 75"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-076.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 76"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-077.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 77"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-078.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 78"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-079.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 79"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-080.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 80"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-081.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 81"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-082.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 82"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-083.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 83"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-084.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 84"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-085.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 85"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-086.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 86"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-087.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 87"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-088.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 88"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-089.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 89"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-090.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 90"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-091.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 91"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-092.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 92"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-093.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 93"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-094.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 94"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2025-photos/photo-095.jpg",
+									"alt": "第47回玉名陸上競技選手権大会 【短距離】 95"
+								}
+							]
+						}
+					]
 				}
 			},
 			{
@@ -493,9 +1630,155 @@
 				"slug": "kanakuri-ekiden-2025-photos",
 				"status": "published",
 				"data": {
-					"title": "第53回金栗駅伝大会",
+					"title": "第53回（第56回表記）金栗駅伝大会",
 					"year": 2025,
-					"notes": "大会当日の力走シーンを掲載しています。"
+					"event_date": "2025年3月9日（日）",
+					"cover_src": "/media/gallery/kanakuri-ekiden-2025-photos/photo-001.jpg",
+					"photo_count_label": "34枚",
+					"notes": "開会式・レース・閉会式の様子を掲載しています。",
+					"sections": [
+						{
+							"heading": "【開会式】",
+							"photos": [
+								{
+									"src": "/media/gallery/kanakuri-ekiden-2025-photos/photo-001.jpg",
+									"alt": "第53回（第56回表記）金栗駅伝大会 【開会式】 1"
+								},
+								{
+									"src": "/media/gallery/kanakuri-ekiden-2025-photos/photo-002.jpg",
+									"alt": "第53回（第56回表記）金栗駅伝大会 【開会式】 2"
+								},
+								{
+									"src": "/media/gallery/kanakuri-ekiden-2025-photos/photo-003.jpg",
+									"alt": "第53回（第56回表記）金栗駅伝大会 【開会式】 3"
+								},
+								{
+									"src": "/media/gallery/kanakuri-ekiden-2025-photos/photo-004.jpg",
+									"alt": "第53回（第56回表記）金栗駅伝大会 【開会式】 4"
+								},
+								{
+									"src": "/media/gallery/kanakuri-ekiden-2025-photos/photo-005.jpg",
+									"alt": "第53回（第56回表記）金栗駅伝大会 【開会式】 5"
+								},
+								{
+									"src": "/media/gallery/kanakuri-ekiden-2025-photos/photo-006.jpg",
+									"alt": "第53回（第56回表記）金栗駅伝大会 【開会式】 6"
+								},
+								{
+									"src": "/media/gallery/kanakuri-ekiden-2025-photos/photo-007.jpg",
+									"alt": "第53回（第56回表記）金栗駅伝大会 【開会式】 7"
+								},
+								{
+									"src": "/media/gallery/kanakuri-ekiden-2025-photos/photo-008.jpg",
+									"alt": "第53回（第56回表記）金栗駅伝大会 【開会式】 8"
+								},
+								{
+									"src": "/media/gallery/kanakuri-ekiden-2025-photos/photo-009.jpg",
+									"alt": "第53回（第56回表記）金栗駅伝大会 【開会式】 9"
+								},
+								{
+									"src": "/media/gallery/kanakuri-ekiden-2025-photos/photo-010.jpg",
+									"alt": "第53回（第56回表記）金栗駅伝大会 【開会式】 10"
+								},
+								{
+									"src": "/media/gallery/kanakuri-ekiden-2025-photos/photo-011.jpg",
+									"alt": "第53回（第56回表記）金栗駅伝大会 【開会式】 11"
+								},
+								{
+									"src": "/media/gallery/kanakuri-ekiden-2025-photos/photo-012.jpg",
+									"alt": "第53回（第56回表記）金栗駅伝大会 【開会式】 12"
+								},
+								{
+									"src": "/media/gallery/kanakuri-ekiden-2025-photos/photo-013.jpg",
+									"alt": "第53回（第56回表記）金栗駅伝大会 【開会式】 13"
+								},
+								{
+									"src": "/media/gallery/kanakuri-ekiden-2025-photos/photo-014.jpg",
+									"alt": "第53回（第56回表記）金栗駅伝大会 【開会式】 14"
+								},
+								{
+									"src": "/media/gallery/kanakuri-ekiden-2025-photos/photo-015.jpg",
+									"alt": "第53回（第56回表記）金栗駅伝大会 【開会式】 15"
+								},
+								{
+									"src": "/media/gallery/kanakuri-ekiden-2025-photos/photo-016.jpg",
+									"alt": "第53回（第56回表記）金栗駅伝大会 【開会式】 16"
+								},
+								{
+									"src": "/media/gallery/kanakuri-ekiden-2025-photos/photo-017.jpg",
+									"alt": "第53回（第56回表記）金栗駅伝大会 【開会式】 17"
+								},
+								{
+									"src": "/media/gallery/kanakuri-ekiden-2025-photos/photo-018.jpg",
+									"alt": "第53回（第56回表記）金栗駅伝大会 【開会式】 18"
+								},
+								{
+									"src": "/media/gallery/kanakuri-ekiden-2025-photos/photo-019.jpg",
+									"alt": "第53回（第56回表記）金栗駅伝大会 【開会式】 19"
+								},
+								{
+									"src": "/media/gallery/kanakuri-ekiden-2025-photos/photo-020.jpg",
+									"alt": "第53回（第56回表記）金栗駅伝大会 【開会式】 20"
+								},
+								{
+									"src": "/media/gallery/kanakuri-ekiden-2025-photos/photo-021.jpg",
+									"alt": "第53回（第56回表記）金栗駅伝大会 【開会式】 21"
+								},
+								{
+									"src": "/media/gallery/kanakuri-ekiden-2025-photos/photo-022.jpg",
+									"alt": "第53回（第56回表記）金栗駅伝大会 【開会式】 22"
+								},
+								{
+									"src": "/media/gallery/kanakuri-ekiden-2025-photos/photo-023.jpg",
+									"alt": "第53回（第56回表記）金栗駅伝大会 【開会式】 23"
+								},
+								{
+									"src": "/media/gallery/kanakuri-ekiden-2025-photos/photo-024.jpg",
+									"alt": "第53回（第56回表記）金栗駅伝大会 【開会式】 24"
+								},
+								{
+									"src": "/media/gallery/kanakuri-ekiden-2025-photos/photo-025.jpg",
+									"alt": "第53回（第56回表記）金栗駅伝大会 【開会式】 25"
+								},
+								{
+									"src": "/media/gallery/kanakuri-ekiden-2025-photos/photo-026.jpg",
+									"alt": "第53回（第56回表記）金栗駅伝大会 【開会式】 26"
+								},
+								{
+									"src": "/media/gallery/kanakuri-ekiden-2025-photos/photo-027.jpg",
+									"alt": "第53回（第56回表記）金栗駅伝大会 【開会式】 27"
+								},
+								{
+									"src": "/media/gallery/kanakuri-ekiden-2025-photos/photo-028.jpg",
+									"alt": "第53回（第56回表記）金栗駅伝大会 【開会式】 28"
+								},
+								{
+									"src": "/media/gallery/kanakuri-ekiden-2025-photos/photo-029.jpg",
+									"alt": "第53回（第56回表記）金栗駅伝大会 【開会式】 29"
+								},
+								{
+									"src": "/media/gallery/kanakuri-ekiden-2025-photos/photo-030.jpg",
+									"alt": "第53回（第56回表記）金栗駅伝大会 【開会式】 30"
+								},
+								{
+									"src": "/media/gallery/kanakuri-ekiden-2025-photos/photo-031.jpg",
+									"alt": "第53回（第56回表記）金栗駅伝大会 【開会式】 31"
+								},
+								{
+									"src": "/media/gallery/kanakuri-ekiden-2025-photos/photo-032.jpg",
+									"alt": "第53回（第56回表記）金栗駅伝大会 【開会式】 32"
+								},
+								{
+									"src": "/media/gallery/kanakuri-ekiden-2025-photos/photo-033.jpg",
+									"alt": "第53回（第56回表記）金栗駅伝大会 【開会式】 33"
+								},
+								{
+									"src": "/media/gallery/kanakuri-ekiden-2025-photos/photo-034.jpg",
+									"alt": "第53回（第56回表記）金栗駅伝大会 【開会式】 34"
+								}
+							]
+						}
+					]
 				}
 			},
 			{
@@ -504,7 +1787,117 @@
 				"status": "published",
 				"data": {
 					"title": "第46回玉名陸上競技選手権大会",
-					"year": 2024
+					"year": 2024,
+					"event_date": "2024年8月3日（土）",
+					"cover_src": "/media/gallery/tamana-championship-2024-photos/photo-001.jpg",
+					"photo_count_label": "25枚",
+					"sections": [
+						{
+							"heading": "大会写真",
+							"photos": [
+								{
+									"src": "/media/gallery/tamana-championship-2024-photos/photo-001.jpg",
+									"alt": "第46回玉名陸上競技選手権大会 写真 1"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2024-photos/photo-002.jpg",
+									"alt": "第46回玉名陸上競技選手権大会 写真 2"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2024-photos/photo-003.jpg",
+									"alt": "第46回玉名陸上競技選手権大会 写真 3"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2024-photos/photo-004.jpg",
+									"alt": "第46回玉名陸上競技選手権大会 写真 4"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2024-photos/photo-005.jpg",
+									"alt": "第46回玉名陸上競技選手権大会 写真 5"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2024-photos/photo-006.jpg",
+									"alt": "第46回玉名陸上競技選手権大会 写真 6"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2024-photos/photo-007.jpg",
+									"alt": "第46回玉名陸上競技選手権大会 写真 7"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2024-photos/photo-008.jpg",
+									"alt": "第46回玉名陸上競技選手権大会 写真 8"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2024-photos/photo-009.jpg",
+									"alt": "第46回玉名陸上競技選手権大会 写真 9"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2024-photos/photo-010.jpg",
+									"alt": "第46回玉名陸上競技選手権大会 写真 10"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2024-photos/photo-011.jpg",
+									"alt": "第46回玉名陸上競技選手権大会 写真 11"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2024-photos/photo-012.jpg",
+									"alt": "第46回玉名陸上競技選手権大会 写真 12"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2024-photos/photo-013.jpg",
+									"alt": "第46回玉名陸上競技選手権大会 写真 13"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2024-photos/photo-014.jpg",
+									"alt": "第46回玉名陸上競技選手権大会 写真 14"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2024-photos/photo-015.jpg",
+									"alt": "第46回玉名陸上競技選手権大会 写真 15"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2024-photos/photo-016.jpg",
+									"alt": "第46回玉名陸上競技選手権大会 写真 16"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2024-photos/photo-017.jpg",
+									"alt": "第46回玉名陸上競技選手権大会 写真 17"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2024-photos/photo-018.jpg",
+									"alt": "第46回玉名陸上競技選手権大会 写真 18"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2024-photos/photo-019.jpg",
+									"alt": "第46回玉名陸上競技選手権大会 写真 19"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2024-photos/photo-020.jpg",
+									"alt": "第46回玉名陸上競技選手権大会 写真 20"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2024-photos/photo-021.jpg",
+									"alt": "第46回玉名陸上競技選手権大会 写真 21"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2024-photos/photo-022.jpg",
+									"alt": "第46回玉名陸上競技選手権大会 写真 22"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2024-photos/photo-023.jpg",
+									"alt": "第46回玉名陸上競技選手権大会 写真 23"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2024-photos/photo-024.jpg",
+									"alt": "第46回玉名陸上競技選手権大会 写真 24"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2024-photos/photo-025.jpg",
+									"alt": "第46回玉名陸上競技選手権大会 写真 25"
+								}
+							]
+						}
+					]
 				}
 			},
 			{
@@ -513,7 +1906,194 @@
 				"status": "published",
 				"data": {
 					"title": "第45回玉名陸上競技選手権大会",
-					"year": 2023
+					"year": 2023,
+					"event_date": "2023年8月5日（土）",
+					"cover_src": "/media/gallery/tamana-championship-2023-photos/photo-001.jpg",
+					"photo_count_label": "38枚",
+					"sections": [
+						{
+							"heading": "【１００ｍ】",
+							"photos": [
+								{
+									"src": "/media/gallery/tamana-championship-2023-photos/photo-001.jpg",
+									"alt": "第45回玉名陸上競技選手権大会 【１００ｍ】 1"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2023-photos/photo-002.jpg",
+									"alt": "第45回玉名陸上競技選手権大会 【１００ｍ】 2"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2023-photos/photo-003.jpg",
+									"alt": "第45回玉名陸上競技選手権大会 【１００ｍ】 3"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2023-photos/photo-004.jpg",
+									"alt": "第45回玉名陸上競技選手権大会 【１００ｍ】 4"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2023-photos/photo-005.jpg",
+									"alt": "第45回玉名陸上競技選手権大会 【１００ｍ】 5"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2023-photos/photo-006.jpg",
+									"alt": "第45回玉名陸上競技選手権大会 【１００ｍ】 6"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2023-photos/photo-007.jpg",
+									"alt": "第45回玉名陸上競技選手権大会 【１００ｍ】 7"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2023-photos/photo-008.jpg",
+									"alt": "第45回玉名陸上競技選手権大会 【１００ｍ】 8"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2023-photos/photo-009.jpg",
+									"alt": "第45回玉名陸上競技選手権大会 【１００ｍ】 9"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2023-photos/photo-010.jpg",
+									"alt": "第45回玉名陸上競技選手権大会 【１００ｍ】 10"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2023-photos/photo-011.jpg",
+									"alt": "第45回玉名陸上競技選手権大会 【１００ｍ】 11"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2023-photos/photo-012.jpg",
+									"alt": "第45回玉名陸上競技選手権大会 【１００ｍ】 12"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2023-photos/photo-013.jpg",
+									"alt": "第45回玉名陸上競技選手権大会 【１００ｍ】 13"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2023-photos/photo-014.jpg",
+									"alt": "第45回玉名陸上競技選手権大会 【１００ｍ】 14"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2023-photos/photo-015.jpg",
+									"alt": "第45回玉名陸上競技選手権大会 【１００ｍ】 15"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2023-photos/photo-016.jpg",
+									"alt": "第45回玉名陸上競技選手権大会 【１００ｍ】 16"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2023-photos/photo-017.jpg",
+									"alt": "第45回玉名陸上競技選手権大会 【１００ｍ】 17"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2023-photos/photo-018.jpg",
+									"alt": "第45回玉名陸上競技選手権大会 【１００ｍ】 18"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2023-photos/photo-019.jpg",
+									"alt": "第45回玉名陸上競技選手権大会 【１００ｍ】 19"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2023-photos/photo-020.jpg",
+									"alt": "第45回玉名陸上競技選手権大会 【１００ｍ】 20"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2023-photos/photo-021.jpg",
+									"alt": "第45回玉名陸上競技選手権大会 【１００ｍ】 21"
+								}
+							]
+						},
+						{
+							"heading": "【８００ｍ】",
+							"photos": [
+								{
+									"src": "/media/gallery/tamana-championship-2023-photos/photo-022.jpg",
+									"alt": "第45回玉名陸上競技選手権大会 【８００ｍ】 1"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2023-photos/photo-023.jpg",
+									"alt": "第45回玉名陸上競技選手権大会 【８００ｍ】 2"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2023-photos/photo-024.jpg",
+									"alt": "第45回玉名陸上競技選手権大会 【８００ｍ】 3"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2023-photos/photo-025.jpg",
+									"alt": "第45回玉名陸上競技選手権大会 【８００ｍ】 4"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2023-photos/photo-026.jpg",
+									"alt": "第45回玉名陸上競技選手権大会 【８００ｍ】 5"
+								}
+							]
+						},
+						{
+							"heading": "【１５００ｍ】",
+							"photos": [
+								{
+									"src": "/media/gallery/tamana-championship-2023-photos/photo-027.jpg",
+									"alt": "第45回玉名陸上競技選手権大会 【１５００ｍ】 1"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2023-photos/photo-028.jpg",
+									"alt": "第45回玉名陸上競技選手権大会 【１５００ｍ】 2"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2023-photos/photo-029.jpg",
+									"alt": "第45回玉名陸上競技選手権大会 【１５００ｍ】 3"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2023-photos/photo-030.jpg",
+									"alt": "第45回玉名陸上競技選手権大会 【１５００ｍ】 4"
+								}
+							]
+						},
+						{
+							"heading": "【３０００ｍ】",
+							"photos": [
+								{
+									"src": "/media/gallery/tamana-championship-2023-photos/photo-031.jpg",
+									"alt": "第45回玉名陸上競技選手権大会 【３０００ｍ】 1"
+								}
+							]
+						},
+						{
+							"heading": "【走り幅跳び】",
+							"photos": [
+								{
+									"src": "/media/gallery/tamana-championship-2023-photos/photo-032.jpg",
+									"alt": "第45回玉名陸上競技選手権大会 【走り幅跳び】 1"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2023-photos/photo-033.jpg",
+									"alt": "第45回玉名陸上競技選手権大会 【走り幅跳び】 2"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2023-photos/photo-034.jpg",
+									"alt": "第45回玉名陸上競技選手権大会 【走り幅跳び】 3"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2023-photos/photo-035.jpg",
+									"alt": "第45回玉名陸上競技選手権大会 【走り幅跳び】 4"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2023-photos/photo-036.jpg",
+									"alt": "第45回玉名陸上競技選手権大会 【走り幅跳び】 5"
+								}
+							]
+						},
+						{
+							"heading": "【その他】",
+							"photos": [
+								{
+									"src": "/media/gallery/tamana-championship-2023-photos/photo-037.jpg",
+									"alt": "第45回玉名陸上競技選手権大会 【その他】 1"
+								},
+								{
+									"src": "/media/gallery/tamana-championship-2023-photos/photo-038.jpg",
+									"alt": "第45回玉名陸上競技選手権大会 【その他】 2"
+								}
+							]
+						}
+					]
 				}
 			},
 			{
@@ -522,7 +2102,162 @@
 				"status": "published",
 				"data": {
 					"title": "玉名市民マラソン大会 2022",
-					"year": 2022
+					"year": 2022,
+					"event_date": "2022年11月27日（日）",
+					"cover_src": "/media/gallery/tamana-marathon-2022-photos/photo-001.jpg",
+					"photo_count_label": "35枚",
+					"sections": [
+						{
+							"heading": "２ｋｍ（小学男子）",
+							"photos": [
+								{
+									"src": "/media/gallery/tamana-marathon-2022-photos/photo-001.jpg",
+									"alt": "玉名市民マラソン大会 2022 ２ｋｍ（小学男子） 1"
+								},
+								{
+									"src": "/media/gallery/tamana-marathon-2022-photos/photo-002.jpg",
+									"alt": "玉名市民マラソン大会 2022 ２ｋｍ（小学男子） 2"
+								},
+								{
+									"src": "/media/gallery/tamana-marathon-2022-photos/photo-003.jpg",
+									"alt": "玉名市民マラソン大会 2022 ２ｋｍ（小学男子） 3"
+								},
+								{
+									"src": "/media/gallery/tamana-marathon-2022-photos/photo-004.jpg",
+									"alt": "玉名市民マラソン大会 2022 ２ｋｍ（小学男子） 4"
+								},
+								{
+									"src": "/media/gallery/tamana-marathon-2022-photos/photo-005.jpg",
+									"alt": "玉名市民マラソン大会 2022 ２ｋｍ（小学男子） 5"
+								},
+								{
+									"src": "/media/gallery/tamana-marathon-2022-photos/photo-006.jpg",
+									"alt": "玉名市民マラソン大会 2022 ２ｋｍ（小学男子） 6"
+								},
+								{
+									"src": "/media/gallery/tamana-marathon-2022-photos/photo-007.jpg",
+									"alt": "玉名市民マラソン大会 2022 ２ｋｍ（小学男子） 7"
+								},
+								{
+									"src": "/media/gallery/tamana-marathon-2022-photos/photo-008.jpg",
+									"alt": "玉名市民マラソン大会 2022 ２ｋｍ（小学男子） 8"
+								},
+								{
+									"src": "/media/gallery/tamana-marathon-2022-photos/photo-009.jpg",
+									"alt": "玉名市民マラソン大会 2022 ２ｋｍ（小学男子） 9"
+								},
+								{
+									"src": "/media/gallery/tamana-marathon-2022-photos/photo-010.jpg",
+									"alt": "玉名市民マラソン大会 2022 ２ｋｍ（小学男子） 10"
+								},
+								{
+									"src": "/media/gallery/tamana-marathon-2022-photos/photo-011.jpg",
+									"alt": "玉名市民マラソン大会 2022 ２ｋｍ（小学男子） 11"
+								},
+								{
+									"src": "/media/gallery/tamana-marathon-2022-photos/photo-012.jpg",
+									"alt": "玉名市民マラソン大会 2022 ２ｋｍ（小学男子） 12"
+								},
+								{
+									"src": "/media/gallery/tamana-marathon-2022-photos/photo-013.jpg",
+									"alt": "玉名市民マラソン大会 2022 ２ｋｍ（小学男子） 13"
+								},
+								{
+									"src": "/media/gallery/tamana-marathon-2022-photos/photo-014.jpg",
+									"alt": "玉名市民マラソン大会 2022 ２ｋｍ（小学男子） 14"
+								},
+								{
+									"src": "/media/gallery/tamana-marathon-2022-photos/photo-015.jpg",
+									"alt": "玉名市民マラソン大会 2022 ２ｋｍ（小学男子） 15"
+								},
+								{
+									"src": "/media/gallery/tamana-marathon-2022-photos/photo-016.jpg",
+									"alt": "玉名市民マラソン大会 2022 ２ｋｍ（小学男子） 16"
+								},
+								{
+									"src": "/media/gallery/tamana-marathon-2022-photos/photo-017.jpg",
+									"alt": "玉名市民マラソン大会 2022 ２ｋｍ（小学男子） 17"
+								},
+								{
+									"src": "/media/gallery/tamana-marathon-2022-photos/photo-018.jpg",
+									"alt": "玉名市民マラソン大会 2022 ２ｋｍ（小学男子） 18"
+								},
+								{
+									"src": "/media/gallery/tamana-marathon-2022-photos/photo-019.jpg",
+									"alt": "玉名市民マラソン大会 2022 ２ｋｍ（小学男子） 19"
+								},
+								{
+									"src": "/media/gallery/tamana-marathon-2022-photos/photo-020.jpg",
+									"alt": "玉名市民マラソン大会 2022 ２ｋｍ（小学男子） 20"
+								},
+								{
+									"src": "/media/gallery/tamana-marathon-2022-photos/photo-021.jpg",
+									"alt": "玉名市民マラソン大会 2022 ２ｋｍ（小学男子） 21"
+								},
+								{
+									"src": "/media/gallery/tamana-marathon-2022-photos/photo-022.jpg",
+									"alt": "玉名市民マラソン大会 2022 ２ｋｍ（小学男子） 22"
+								},
+								{
+									"src": "/media/gallery/tamana-marathon-2022-photos/photo-023.jpg",
+									"alt": "玉名市民マラソン大会 2022 ２ｋｍ（小学男子） 23"
+								},
+								{
+									"src": "/media/gallery/tamana-marathon-2022-photos/photo-024.jpg",
+									"alt": "玉名市民マラソン大会 2022 ２ｋｍ（小学男子） 24"
+								},
+								{
+									"src": "/media/gallery/tamana-marathon-2022-photos/photo-025.jpg",
+									"alt": "玉名市民マラソン大会 2022 ２ｋｍ（小学男子） 25"
+								},
+								{
+									"src": "/media/gallery/tamana-marathon-2022-photos/photo-026.jpg",
+									"alt": "玉名市民マラソン大会 2022 ２ｋｍ（小学男子） 26"
+								},
+								{
+									"src": "/media/gallery/tamana-marathon-2022-photos/photo-027.jpg",
+									"alt": "玉名市民マラソン大会 2022 ２ｋｍ（小学男子） 27"
+								},
+								{
+									"src": "/media/gallery/tamana-marathon-2022-photos/photo-028.jpg",
+									"alt": "玉名市民マラソン大会 2022 ２ｋｍ（小学男子） 28"
+								},
+								{
+									"src": "/media/gallery/tamana-marathon-2022-photos/photo-029.jpg",
+									"alt": "玉名市民マラソン大会 2022 ２ｋｍ（小学男子） 29"
+								},
+								{
+									"src": "/media/gallery/tamana-marathon-2022-photos/photo-030.jpg",
+									"alt": "玉名市民マラソン大会 2022 ２ｋｍ（小学男子） 30"
+								},
+								{
+									"src": "/media/gallery/tamana-marathon-2022-photos/photo-031.jpg",
+									"alt": "玉名市民マラソン大会 2022 ２ｋｍ（小学男子） 31"
+								}
+							]
+						},
+						{
+							"heading": "閉会式の様子",
+							"photos": [
+								{
+									"src": "/media/gallery/tamana-marathon-2022-photos/photo-032.jpg",
+									"alt": "玉名市民マラソン大会 2022 閉会式の様子 1"
+								},
+								{
+									"src": "/media/gallery/tamana-marathon-2022-photos/photo-033.jpg",
+									"alt": "玉名市民マラソン大会 2022 閉会式の様子 2"
+								},
+								{
+									"src": "/media/gallery/tamana-marathon-2022-photos/photo-034.jpg",
+									"alt": "玉名市民マラソン大会 2022 閉会式の様子 3"
+								},
+								{
+									"src": "/media/gallery/tamana-marathon-2022-photos/photo-035.jpg",
+									"alt": "玉名市民マラソン大会 2022 閉会式の様子 4"
+								}
+							]
+						}
+					]
 				}
 			}
 		],
@@ -532,12 +2267,14 @@
 				"slug": "summer-practice-bbq-2026",
 				"status": "published",
 				"data": {
-					"title": "夏季練習会＆BBQ開催！！",
-					"schedule_text": "2026年9月22日（火・祝）午前8時集合",
+					"title": "＼　夏季練習会＆BBQ開催！！　／",
+					"schedule_text": "2026年9月22日（火祝） 午前8時集合",
 					"venue": "おおはまふれあいセンター",
 					"fee_text": "学生 1,000円 ／ 一般 2,000円",
-					"deadline": "9月10日締切",
-					"individual_form_url": "https://forms.gle/wrkSwBcESuhxE5Dd6"
+					"deadline": "2026年9月10日（木）",
+					"description": "連日続く猛暑も、朝夕は少し涼しく感じられ、走りやすい季節もすぐそこに感じる頃なってきました。陸上競技も駅伝シーズン到来・・・本年度も熊日駅伝にむけて親睦を深めるべく、練習会を開催したいと思います☆彡練習会後にはみんなでBBQ～（*＾ω＾*）♪陸上好きな方は誰でも大歓迎！！玉名市外でももちろんOK！！みんなで走って食べて飲んで盛り上がりましょう～！！",
+					"individual_form_url": "https://forms.gle/wrkSwBcESuhxE5Dd6",
+					"group_sheet_url": "https://docs.google.com/spreadsheets/d/1GIy54N5kE6HXFamq7gQSfrFW6KftupjS/edit?usp=drive_link&ouid=112952637203827997755&rtpof=true&sd=true"
 				}
 			}
 		],
@@ -561,7 +2298,7 @@
 				"status": "published",
 				"data": {
 					"fiscal_year": 2026,
-					"date_label": "9月22日",
+					"date_label": "9月22日（火祝）",
 					"title": "夏季練習会＆BBQ",
 					"venue": "おおはまふれあいセンター",
 					"note": "練習会ページより申込",
@@ -574,7 +2311,7 @@
 				"status": "published",
 				"data": {
 					"fiscal_year": 2026,
-					"date_label": "11月",
+					"date_label": "11月29日（日）",
 					"title": "第49回玉名市民マラソン大会",
 					"venue": "玉名市内コース",
 					"note": "10月29日申込開始",
@@ -587,7 +2324,7 @@
 				"status": "published",
 				"data": {
 					"fiscal_year": 2026,
-					"date_label": "12月30日",
+					"date_label": "12月30日（水）",
 					"title": "玉名市年末選考会（郡市対抗熊日駅伝 第二次選考）",
 					"venue": "おおはまふれあいセンター／玉名いだてんマラソンコース",
 					"note": "大会申し込み＆お知らせページ参照",
@@ -595,16 +2332,146 @@
 				}
 			},
 			{
-				"id": "schedule-2026-03",
-				"slug": "2026-kanakuri-ekiden",
+				"id": "schedule-2023-01-15",
+				"slug": "2023-tamana-ekiden",
 				"status": "published",
 				"data": {
-					"fiscal_year": 2026,
-					"date_label": "3月",
-					"title": "第55回金栗駅伝大会（予定）",
-					"venue": "玉名市内",
-					"note": "年度末恒例大会",
+					"fiscal_year": 2023,
+					"date_label": "1月15日（日）",
+					"title": "玉名駅伝大会※",
+					"venue": "—",
+					"note": "※は本協会主催ではないものです",
+					"sort_order": 10
+				}
+			},
+			{
+				"id": "schedule-2023-01-29",
+				"slug": "2023-kumanichi-women",
+				"status": "published",
+				"data": {
+					"fiscal_year": 2023,
+					"date_label": "1月29日（日）",
+					"title": "熊日郡市対抗女子駅伝大会※",
+					"venue": "—",
+					"note": "※は本協会主催ではないものです",
+					"sort_order": 20
+				}
+			},
+			{
+				"id": "schedule-2023-02-12",
+				"slug": "2023-kumanichi-ekiden",
+				"status": "published",
+				"data": {
+					"fiscal_year": 2023,
+					"date_label": "2月12日（日）",
+					"title": "郡市対抗熊日駅伝大会※",
+					"venue": "—",
+					"note": "※は本協会主催ではないものです",
+					"sort_order": 30
+				}
+			},
+			{
+				"id": "schedule-2023-03-05",
+				"slug": "2023-tamana-half",
+				"status": "published",
+				"data": {
+					"fiscal_year": 2023,
+					"date_label": "3月5日（日）",
+					"title": "玉名ハーフマラソン※",
+					"venue": "—",
+					"note": "※は本協会主催ではないものです",
+					"sort_order": 40
+				}
+			},
+			{
+				"id": "schedule-2023-03-12",
+				"slug": "2023-kanakuri-ekiden",
+				"status": "published",
+				"data": {
+					"fiscal_year": 2023,
+					"date_label": "3月12日（日）",
+					"title": "金栗駅伝大会",
+					"venue": "たすけあいの里・小田",
+					"note": "主催大会",
 					"sort_order": 50
+				}
+			},
+			{
+				"id": "schedule-2022-05-29-a",
+				"slug": "2022-joint-practice",
+				"status": "published",
+				"data": {
+					"fiscal_year": 2022,
+					"date_label": "5月29日（日）",
+					"title": "玉名市合同練習会",
+					"venue": "—",
+					"note": "主催",
+					"sort_order": 10
+				}
+			},
+			{
+				"id": "schedule-2022-05-29-b",
+				"slug": "2022-kenmin-qualifiers",
+				"status": "published",
+				"data": {
+					"fiscal_year": 2022,
+					"date_label": "5月29日（日）",
+					"title": "熊本県民体育祭玉名市予選会",
+					"venue": "—",
+					"note": "主催",
+					"sort_order": 20
+				}
+			},
+			{
+				"id": "schedule-2022-08-06-a",
+				"slug": "2022-tamana-championship",
+				"status": "published",
+				"data": {
+					"fiscal_year": 2022,
+					"date_label": "8月6日（土）",
+					"title": "玉名選手権大会",
+					"venue": "—",
+					"note": "主催",
+					"sort_order": 30
+				}
+			},
+			{
+				"id": "schedule-2022-08-06-b",
+				"slug": "2022-mitsuka-clinic",
+				"status": "published",
+				"data": {
+					"fiscal_year": 2022,
+					"date_label": "8月6日（土）",
+					"title": "三津家貴也ランニングクリニック",
+					"venue": "—",
+					"note": "—",
+					"sort_order": 40
+				}
+			},
+			{
+				"id": "schedule-2022-09-17",
+				"slug": "2022-kenmin-taiikusai",
+				"status": "published",
+				"data": {
+					"fiscal_year": 2022,
+					"date_label": "9月17～18日（土日）",
+					"title": "熊本県民体育祭※",
+					"venue": "—",
+					"note": "※は本協会主催ではないものです",
+					"sort_order": 50
+				}
+			},
+			{
+				"id": "schedule-2022-11-27",
+				"slug": "2022-tamana-marathon",
+				"status": "published",
+				"data": {
+					"fiscal_year": 2022,
+					"date_label": "11月27日（日）",
+					"title": "玉名市民マラソン大会",
+					"venue": "玉名市横島町",
+					"note": "主催大会",
+					"sort_order": 60
 				}
 			}
 		],
@@ -622,7 +2489,7 @@
 							"children": [
 								{
 									"_type": "span",
-									"text": "玉名市陸上競技協会へのご意見・ご要望、または大会・練習会に関するお問い合わせは以下よりご連絡ください。",
+									"text": "玉名市の陸上界をより良いものにする為、皆様のお声をお聞きしたく、ご意見箱を設置致しました。",
 									"_key": "c1"
 								}
 							],

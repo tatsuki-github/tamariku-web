@@ -13,7 +13,7 @@ const yearGroups = groupByYearDesc(results);
 >
 	<div class="page-header">
 		<h1 class="page-title">大会結果</h1>
-		<p class="page-lead">主催大会の結果を年度別に掲載しています。</p>
+		<p class="page-lead">本協会主催の大会結果を年度別に掲載いたします。</p>
 	</div>
 
 	{
@@ -29,17 +29,22 @@ const yearGroups = groupByYearDesc(results);
 						{group.items.map((item) => {
 							const action = resolveResultAction(item);
 							const isExternal = action.kind === "external_pdf";
+							const isUnavailable = action.kind === "unavailable";
 							return (
 								<article class="card">
 									<h3 class="card-title">{item.title}</h3>
 									{item.eventDate && <div class="card-meta">開催: {item.eventDate}</div>}
-									{item.summary && <p style="margin: 0; font-size: 0.92rem;">{item.summary}</p>}
+									{item.summary && (
+										<p style="margin: 0; font-size: 0.9rem; color: var(--color-text-muted);">
+											{item.summary}
+										</p>
+									)}
 									<div class="card-actions">
 										<a
 											href={action.href}
 											target={isExternal ? "_blank" : undefined}
 											rel={isExternal ? "noopener noreferrer" : undefined}
-											class="btn btn-primary"
+											class={`btn ${isUnavailable ? "btn-secondary" : "btn-primary"}`}
 										>
 											{action.label}
 										</a>
