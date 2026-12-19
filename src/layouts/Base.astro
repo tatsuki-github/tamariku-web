@@ -3,6 +3,8 @@ import { getMenuWithCacheHint, getSiteSettingsWithCacheHint } from "emdash";
 import { EmDashHead, EmDashBodyStart, EmDashBodyEnd } from "emdash/ui";
 import { createPublicPageContext } from "emdash/page";
 import { resolveStarterSiteIdentity } from "../utils/site-identity";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
 import "../styles/theme.css";
 
 interface Props {
@@ -11,10 +13,19 @@ interface Props {
 	description?: string | null;
 	image?: string | null;
 	canonical?: string | null;
+	fullBleedMain?: boolean;
 	content?: { collection: string; id: string; slug?: string | null };
 }
 
-const { title, pageTitle, description, image, canonical, content } = Astro.props;
+const {
+	title,
+	pageTitle,
+	description,
+	image,
+	canonical,
+	fullBleedMain = false,
+	content,
+} = Astro.props;
 
 const [settingsResult, menuResult] = await Promise.all([
 	getSiteSettingsWithCacheHint(),
@@ -48,14 +59,6 @@ const navItems =
 		? menuResult.data.items
 		: fallbackNavItems;
 
-const currentPath = Astro.url.pathname;
-const isActiveRoute = (url: string) => {
-	if (url === "/") {
-		return currentPath === "/";
-	}
-	return currentPath === url || currentPath.startsWith(`${url}/`);
-};
-
 const pageCtx = createPublicPageContext({
 	Astro,
 	kind: content ? "content" : "custom",
@@ -76,100 +79,33 @@ const pageCtx = createPublicPageContext({
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<meta name="description" content={pageDescription} />
+		<meta name="theme-color" content="#0b3b6e" />
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+			rel="stylesheet"
+		/>
 		<title>{fullTitle}</title>
 		<EmDashHead page={pageCtx} />
 	</head>
 	<body>
 		<EmDashBodyStart page={pageCtx} />
+		<a href="#main-content" class="skip-link">メインコンテンツへスキップ</a>
 
 		<div class="app-shell">
-			<aside class="sidebar" aria-label="メインナビゲーション">
-				<div class="sidebar-brand">
-					<a href="/">
-						{siteTitle}
-						<span class="sidebar-brand-sub">Tamana City Track &amp; Field</span>
-					</a>
-				</div>
-				<nav class="sidebar-nav">
-					{
-						navItems.map((item) => (
-							<a
-								href={item.url}
-								class={`sidebar-link ${isActiveRoute(item.url) ? "is-active" : ""}`}
-								aria-current={isActiveRoute(item.url) ? "page" : undefined}
-							>
-								{item.label}
-							</a>
-						))
-					}
-				</nav>
-				<div class="sidebar-footer">
-					<div>
-						<a
-							href="https://www.instagram.com/tama_ri.ku/"
-							target="_blank"
-							rel="noopener noreferrer"
-						>
-							Instagram (@tama_ri.ku)
-						</a>
-					</div>
-					<div style="margin-top: 0.35rem;">
-						<a href="/_emdash/admin">管理画面</a>
-					</div>
-				</div>
-			</aside>
+			<Header siteTitle={siteTitle} navItems={navItems} currentPath={Astro.url.pathname} />
 
-			<div class="content-wrapper">
-				<header class="mobile-header">
-					<a href="/" class="mobile-brand">{siteTitle}</a>
-					<button
-						type="button"
-						class="mobile-menu-btn"
-						id="mobile-menu-toggle"
-						aria-expanded="false"
-						aria-controls="mobile-drawer"
-						aria-label="メニューを開く"
-					>
-						メニュー
-					</button>
-				</header>
+			<main
+				id="main-content"
+				class={fullBleedMain ? "main-container main-container--home" : "main-container"}
+				tabindex="-1"
+			>
+				{fullBleedMain ? <slot /> : <div class="container"><slot /></div>}
+			</main>
 
-				<nav id="mobile-drawer" class="mobile-drawer" aria-label="モバイルナビゲーション">
-					{
-						navItems.map((item) => (
-							<a
-								href={item.url}
-								class={`sidebar-link ${isActiveRoute(item.url) ? "is-active" : ""}`}
-								aria-current={isActiveRoute(item.url) ? "page" : undefined}
-							>
-								{item.label}
-							</a>
-						))
-					}
-					<a href="/_emdash/admin" class="sidebar-link">管理画面</a>
-				</nav>
-
-				<main class="main-container">
-					<slot />
-				</main>
-
-				<footer class="site-footer">
-					TamanaCity Track &amp; Field association ／ お問い合わせ: tamana.rikujou@gmail.com
-				</footer>
-			</div>
+			<Footer siteTitle={siteTitle} navItems={navItems} />
 		</div>
-
-		<script>
-			const toggleBtn = document.getElementById("mobile-menu-toggle");
-			const drawer = document.getElementById("mobile-drawer");
-			if (toggleBtn && drawer) {
-				toggleBtn.addEventListener("click", () => {
-					const isOpen = drawer.classList.toggle("is-open");
-					toggleBtn.setAttribute("aria-expanded", String(isOpen));
-					toggleBtn.textContent = isOpen ? "閉じる" : "メニュー";
-				});
-			}
-		</script>
 
 		<EmDashBodyEnd page={pageCtx} />
 	</body>

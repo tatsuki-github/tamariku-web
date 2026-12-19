@@ -2,6 +2,7 @@ import type {
 	GalleryPhoto,
 	GallerySection,
 	ResultAction,
+	ResultCategory,
 	ResultItem,
 	ResultPdfGroup,
 	ResultPdfItem,
@@ -30,7 +31,7 @@ export function resolveResultAction(item: ResultItem): ResultAction {
 		return {
 			kind: "unavailable",
 			href: `/results/${item.slug}`,
-			label: "未掲載（元サイト404）",
+			label: "結果準備中",
 		};
 	}
 	if (item.pdfUrl && item.pdfUrl.trim().length > 0) {
@@ -43,8 +44,50 @@ export function resolveResultAction(item: ResultItem): ResultAction {
 	return {
 		kind: "detail_page",
 		href: `/results/${item.slug}`,
-		label: "大会結果を見る",
+		label: "結果を見る",
 	};
+}
+
+export function classifyResultCategory(title: string): ResultCategory {
+	if (title.includes("マラソン")) return "marathon";
+	if (title.includes("駅伝")) return "ekiden";
+	if (title.includes("選手権")) return "championship";
+	return "other";
+}
+
+export function getResultCategoryLabel(category: ResultCategory): string {
+	switch (category) {
+		case "marathon":
+			return "市民マラソン";
+		case "ekiden":
+			return "駅伝";
+		case "championship":
+			return "陸上選手権";
+		case "other":
+			return "その他";
+	}
+}
+
+export function filterResults(
+	items: readonly ResultItem[],
+	options: {
+		readonly year?: number | "all";
+		readonly category?: ResultCategory | "all";
+	},
+): readonly ResultItem[] {
+	return items.filter((item) => {
+		if (options.year !== undefined && options.year !== "all" && item.year !== options.year) {
+			return false;
+		}
+		if (
+			options.category !== undefined &&
+			options.category !== "all" &&
+			classifyResultCategory(item.title) !== options.category
+		) {
+			return false;
+		}
+		return true;
+	});
 }
 
 export function parseResultPdfGroups(raw: unknown): readonly ResultPdfGroup[] {

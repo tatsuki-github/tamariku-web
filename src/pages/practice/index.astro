@@ -1,124 +1,306 @@
 ---
 import { PortableText } from "emdash/ui";
 import Base from "../../layouts/Base.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import EmptyState from "../../components/EmptyState.astro";
+import CopyButton from "../../components/CopyButton.astro";
+import Icon from "../../components/Icon.astro";
 import { fetchPracticesList } from "../../data/cms";
+import { cleanDisplayTitle, sanitizeHref } from "../../domain/format";
 
 const practices = await fetchPracticesList(Astro.cache);
+const contactEmail = "tamana.rikujou@gmail.com";
 ---
 
 <Base
 	title="練習会"
 	description="玉名市陸上競技協会が主催する強化練習会・交流イベントのご案内と申込方法。"
 >
-	<div class="page-header">
-		<h1 class="page-title">練習会日程</h1>
-		<p class="page-lead">練習会・交流イベントの開催案内およびお申し込み方法です。</p>
-	</div>
+	<PageHeader
+		eyebrow="PRACTICE & CLINICS"
+		title="練習会日程"
+		lead="強化練習会・交流イベントの開催案内です。個人参加・団体参加それぞれの手順からお申し込みください。"
+		breadcrumbs={[{ label: "ホーム", href: "/" }, { label: "練習会" }]}
+	/>
 
 	{
 		practices.length === 0 ? (
-			<div class="notice-box">現在、案内中の練習会はありません。</div>
+			<EmptyState
+				icon="running"
+				title="現在、案内中の練習会はありません。"
+				description="次回の練習会予定は決まり次第お知らせします。Instagram でも最新情報を発信中です。"
+				actionLabel="スケジュールを見る"
+				actionHref="/schedule"
+			/>
 		) : (
-			<div style="display: flex; flex-direction: column; gap: 1.5rem;">
-				{practices.map((practice) => (
-					<article class="card">
-						<h2 class="card-title" style="font-size: 1.25rem; color: var(--color-navy);">
-							{practice.title}
-						</h2>
-						{practice.description && (
-							<p style="margin: 0; white-space: pre-line;">{practice.description}</p>
-						)}
-						<dl class="practice-meta">
-							<div>
-								<dt>期日・時間</dt>
-								<dd>{practice.scheduleText}</dd>
-							</div>
-							<div>
-								<dt>会場</dt>
-								<dd>{practice.venue}</dd>
-							</div>
-							{practice.feeText && (
-								<div>
-									<dt>会費</dt>
-									<dd>{practice.feeText}</dd>
+			<div class="practices-stack">
+				{practices.map((practice) => {
+					const title = cleanDisplayTitle(practice.title);
+					const individualHref = sanitizeHref(practice.individualFormUrl);
+					const groupHref = sanitizeHref(practice.groupSheetUrl);
+					return (
+						<article class="practice-wrapper">
+							<div class="card practice-overview">
+								<div class="card-meta">
+									<span class="badge badge--success">練習会・交流イベント</span>
 								</div>
-							)}
-							{practice.deadline && (
-								<div>
-									<dt>〆切</dt>
-									<dd>{practice.deadline}</dd>
-								</div>
-							)}
-						</dl>
+								<h2 class="practice-title">{title}</h2>
+								{practice.description && (
+									<p class="practice-desc">{practice.description}</p>
+								)}
 
-						{practice.content &&
-							Array.isArray(practice.content) &&
-							practice.content.length > 0 && (
-								<div class="rich-content">
-									<PortableText value={practice.content} />
-								</div>
-							)}
+								<dl class="practice-meta-grid">
+									<div class="meta-tile">
+										<dt><Icon name="calendar" size={15} /><span>期日・時間</span></dt>
+										<dd>{practice.scheduleText}</dd>
+									</div>
+									<div class="meta-tile">
+										<dt><Icon name="map-pin" size={15} /><span>会場</span></dt>
+										<dd>{practice.venue}</dd>
+									</div>
+									{practice.feeText && (
+										<div class="meta-tile">
+											<dt><Icon name="wallet" size={15} /><span>会費</span></dt>
+											<dd>{practice.feeText}</dd>
+										</div>
+									)}
+									{practice.deadline && (
+										<div class="meta-tile meta-tile--accent">
+											<dt><Icon name="clock" size={15} /><span>申込締切</span></dt>
+											<dd>{practice.deadline}</dd>
+										</div>
+									)}
+								</dl>
 
-						<div class="notice-box" style="margin-bottom: 0.5rem;">
-							<div>
-								<strong>①個人用申し込み：</strong>
-								申し込みフォームに移動します。登録確認後、返信を行いますのでお待ちください。（時間がかかることがありますので、ご了承ください。）
+								{practice.content &&
+									Array.isArray(practice.content) &&
+									practice.content.length > 0 && (
+										<div class="rich-content">
+											<PortableText value={practice.content} />
+										</div>
+									)}
 							</div>
-							<div style="margin-top: 0.5rem;">
-								<strong>②団体用申し込み：</strong>
-								Excelシートへ入力、または印刷してご活用ください。以下のアドレスにデータ送信、または画像の送信をお願いいたします：
-								<a href="mailto:tamana.rikujou@gmail.com">tamana.rikujou@gmail.com</a>
-							</div>
-						</div>
 
-						<div class="card-actions">
-							{practice.individualFormUrl && (
-								<a
-									href={practice.individualFormUrl}
-									target="_blank"
-									rel="noopener noreferrer"
-									class="btn btn-primary"
-								>
-									個人用 申し込みフォームへ
-								</a>
-							)}
-							{practice.groupSheetUrl && (
-								<a
-									href={practice.groupSheetUrl}
-									target="_blank"
-									rel="noopener noreferrer"
-									class="btn btn-secondary"
-								>
-									団体用 申し込みシート
-								</a>
-							)}
-						</div>
-					</article>
-				))}
+							<div class="card-grid card-grid--2 entry-compare">
+								<section class="card entry-card">
+									<div class="entry-card-head">
+										<span class="entry-icon entry-icon--individual" aria-hidden="true">
+											<Icon name="user" size={20} />
+										</span>
+										<div>
+											<span class="entry-step">METHOD 01</span>
+											<h3 class="card-title">個人で申し込む</h3>
+										</div>
+									</div>
+									<ol class="entry-steps">
+										<li>下のボタンから Google フォームを開く</li>
+										<li>必要事項を入力して送信</li>
+										<li>協会からの確認返信をお待ちください</li>
+									</ol>
+									<p class="entry-note">※確認・返信までお時間をいただく場合があります。</p>
+									{individualHref && (
+										<div class="card-actions">
+											<a
+												href={individualHref}
+												target="_blank"
+												rel="noopener noreferrer"
+												class="btn btn-accent entry-cta"
+											>
+												<span>個人用フォームを開く</span>
+												<Icon name="external" size={15} />
+											</a>
+										</div>
+									)}
+								</section>
+
+								<section class="card entry-card">
+									<div class="entry-card-head">
+										<span class="entry-icon entry-icon--group" aria-hidden="true">
+											<Icon name="users" size={20} />
+										</span>
+										<div>
+											<span class="entry-step">METHOD 02</span>
+											<h3 class="card-title">団体で申し込む</h3>
+										</div>
+									</div>
+									<ol class="entry-steps">
+										<li>団体用シート（Excel）に必要事項を入力</li>
+										<li>データまたは印刷写真を下記メールへ送付</li>
+									</ol>
+									<div class="email-copy-box">
+										<a href={`mailto:${contactEmail}`} class="email-address">{contactEmail}</a>
+										<CopyButton value={contactEmail} label="コピー" />
+									</div>
+									{groupHref && (
+										<div class="card-actions">
+											<a
+												href={groupHref}
+												target="_blank"
+												rel="noopener noreferrer"
+												class="btn btn-primary entry-cta"
+											>
+												<Icon name="file-text" size={15} />
+												<span>団体用シートを開く</span>
+												<Icon name="external" size={14} />
+											</a>
+										</div>
+									)}
+								</section>
+							</div>
+						</article>
+					);
+				})}
 			</div>
 		)
 	}
 </Base>
 
 <style>
-	.practice-meta {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-		gap: 0.75rem 1.25rem;
-		margin: 0;
-		padding: 0.9rem 1rem;
-		background: var(--color-surface);
-		border-radius: 8px;
+	.practices-stack {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-10);
 	}
 
-	.practice-meta dt {
-		font-size: 0.78rem;
+	.practice-wrapper {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-5);
+	}
+
+	.practice-overview {
+		border-top: 3px solid var(--color-success-fg);
+		gap: var(--space-4);
+	}
+
+	.practice-title {
+		margin: 0;
+		font-size: var(--text-xl);
+		font-weight: 800;
+		color: var(--color-brand-950);
+	}
+
+	.practice-desc {
+		margin: 0;
+		white-space: pre-line;
+		color: var(--color-text-body);
+		font-size: var(--text-sm);
+		line-height: 1.8;
+	}
+
+	.practice-meta-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+		gap: var(--space-3);
+		margin: 0;
+	}
+
+	.meta-tile {
+		background: var(--color-neutral-50);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-sm);
+		padding: var(--space-3) var(--space-4);
+	}
+
+	.meta-tile--accent {
+		background: var(--color-accent-50);
+		border-color: var(--color-accent-100);
+	}
+
+	.meta-tile dt {
+		display: flex;
+		align-items: center;
+		gap: 0.35rem;
+		font-size: var(--text-xs);
 		font-weight: 700;
 		color: var(--color-text-muted);
 	}
 
-	.practice-meta dd {
-		margin: 0.15rem 0 0;
-		font-weight: 600;
+	.meta-tile--accent dt {
+		color: var(--color-accent-700);
+	}
+
+	.meta-tile dd {
+		margin: var(--space-1) 0 0;
+		font-size: var(--text-sm);
+		font-weight: 700;
+		color: var(--color-text);
+		line-height: 1.5;
+	}
+
+	.entry-card {
+		gap: var(--space-4);
+	}
+
+	.entry-card-head {
+		display: flex;
+		align-items: center;
+		gap: var(--space-3);
+	}
+
+	.entry-icon {
+		width: 44px;
+		height: 44px;
+		border-radius: 12px;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		flex-shrink: 0;
+	}
+
+	.entry-icon--individual {
+		background: var(--color-accent-50);
+		color: var(--color-accent-600);
+	}
+
+	.entry-icon--group {
+		background: var(--color-brand-50);
+		color: var(--color-brand-800);
+	}
+
+	.entry-step {
+		display: block;
+		font-family: var(--font-display);
+		font-size: 0.68rem;
+		font-weight: 800;
+		letter-spacing: 0.1em;
+		color: var(--color-text-subtle);
+	}
+
+	.entry-steps {
+		margin: 0;
+		padding-left: var(--space-5);
+		font-size: var(--text-sm);
+		color: var(--color-text-body);
+		line-height: 1.85;
+	}
+
+	.entry-note {
+		margin: 0;
+		font-size: var(--text-xs);
+		color: var(--color-text-muted);
+	}
+
+	.email-copy-box {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-2);
+		flex-wrap: wrap;
+		background: var(--color-neutral-50);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-sm);
+		padding: var(--space-2) var(--space-3);
+	}
+
+	.email-address {
+		font-size: var(--text-sm);
+		font-weight: 700;
+		color: var(--color-brand-800);
+		overflow-wrap: anywhere;
+	}
+
+	.entry-cta {
+		width: 100%;
 	}
 </style>

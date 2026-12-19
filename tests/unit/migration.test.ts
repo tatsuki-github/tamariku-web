@@ -12,7 +12,7 @@ describe("migration domain logic", () => {
 		expect(action).toEqual({
 			kind: "unavailable",
 			href: "/results/tamana-championship-2024",
-			label: "未掲載（元サイト404）",
+			label: "結果準備中",
 		});
 	});
 

@@ -1,4 +1,4 @@
-import type { NewsItem } from "./types";
+import type { CategoryTone, NewsItem } from "./types";
 
 function parseDateKey(dateStr: string): number {
 	const cleaned = dateStr.trim().replace(/\.$/, "");
@@ -35,4 +35,43 @@ export function formatDisplayDate(dateStr: string): string {
 		return dateStr;
 	}
 	return `${year}.${month.padStart(2, "0")}.${day.padStart(2, "0")}.`;
+}
+
+export function getNewsCategories(items: readonly NewsItem[]): readonly string[] {
+	const seen = new Set<string>();
+	const categories: string[] = [];
+	for (const item of items) {
+		const label = item.categoryLabel?.trim();
+		if (label && !seen.has(label)) {
+			seen.add(label);
+			categories.push(label);
+		}
+	}
+	return categories;
+}
+
+export function filterNewsByCategory(
+	items: readonly NewsItem[],
+	category: string,
+): readonly NewsItem[] {
+	if (!category || category === "all") {
+		return items;
+	}
+	return items.filter((item) => item.categoryLabel?.trim() === category);
+}
+
+export function getCategoryTone(categoryLabel: string | undefined): CategoryTone {
+	switch (categoryLabel?.trim()) {
+		case "大会案内":
+		case "選考会":
+			return "accent";
+		case "大会結果":
+			return "brand";
+		case "練習会":
+			return "success";
+		case "ギャラリー":
+			return "info";
+		default:
+			return "neutral";
+	}
 }

@@ -27,6 +27,15 @@ export interface ResultPdfGroup {
 	readonly items: readonly ResultPdfItem[];
 }
 
+export type ResultCategory = "marathon" | "ekiden" | "championship" | "other";
+
+export type CategoryTone = "brand" | "accent" | "success" | "info" | "neutral";
+
+export interface AwardEntry {
+	readonly label: string;
+	readonly recipient: string;
+}
+
 export interface ResultItem {
 	readonly slug: string;
 	readonly title: string;
@@ -36,6 +45,7 @@ export interface ResultItem {
 	readonly awards?: string;
 	readonly pdfUrl?: string;
 	readonly isUnavailable?: boolean;
+	readonly pdfGroupCount?: number;
 }
 
 export type ResultAction =

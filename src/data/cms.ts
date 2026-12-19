@@ -58,6 +58,7 @@ export async function fetchResultsList(cache?: CacheLike): Promise<readonly Resu
 		awards: entry.data.awards ? String(entry.data.awards) : undefined,
 		pdfUrl: entry.data.pdf_url ? String(entry.data.pdf_url) : undefined,
 		isUnavailable: Boolean(entry.data.is_unavailable),
+		pdfGroupCount: Array.isArray(entry.data.pdf_groups) ? entry.data.pdf_groups.length : 0,
 	}));
 }
 

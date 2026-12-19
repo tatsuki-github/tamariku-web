@@ -2,6 +2,7 @@
 import { getEmDashEntry, getSeoMeta, decodeSlug, getSiteSettings } from "emdash";
 import { PortableText } from "emdash/ui";
 import Base from "../layouts/Base.astro";
+import PageHeader from "../components/PageHeader.astro";
 import { resolveStarterSiteIdentity } from "../utils/site-identity";
 
 const slug = decodeSlug(Astro.params.slug);
@@ -34,9 +35,11 @@ const seo = getSeoMeta(page, {
 	canonical={seo.canonical}
 	content={{ collection: "pages", id: page.data.id, slug }}
 >
-	<article>
-		<h1 {...page.edit.title}>{page.data.title}</h1>
-
+	<PageHeader
+		title={String(page.data.title ?? "")}
+		breadcrumbs={[{ label: "ホーム", href: "/" }, { label: String(page.data.title ?? "") }]}
+	/>
+	<article class="card rich-content">
 		<PortableText value={page.data.content} />
 	</article>
 </Base>

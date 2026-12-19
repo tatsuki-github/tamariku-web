@@ -1,211 +1,846 @@
 ---
 import Base from "../layouts/Base.astro";
-import Carousel from "../components/Carousel.astro";
-import { fetchNewsList } from "../data/cms";
-import { formatDisplayDate, getLatestNews } from "../domain/news";
+import HeroShowcase, { type HeroSlide } from "../components/HeroShowcase.astro";
+import Icon from "../components/Icon.astro";
+import EmptyState from "../components/EmptyState.astro";
+import {
+	fetchEventsList,
+	fetchGalleriesList,
+	fetchNewsList,
+	fetchResultsList,
+} from "../data/cms";
+import {
+	cleanDisplayTitle,
+	isExternalHref,
+	sanitizeHref,
+} from "../domain/format";
+import {
+	formatDisplayDate,
+	getCategoryTone,
+	getLatestNews,
+	getNewsCategories,
+} from "../domain/news";
+import {
+	classifyResultCategory,
+	getResultCategoryLabel,
+	resolveResultAction,
+} from "../domain/results";
 
-const allNews = await fetchNewsList(Astro.cache);
+const [allNews, allEvents, allResults, allGalleries] = await Promise.all([
+	fetchNewsList(Astro.cache),
+	fetchEventsList(Astro.cache),
+	fetchResultsList(Astro.cache),
+	fetchGalleriesList(Astro.cache),
+]);
+
 const latestNews = getLatestNews(allNews, 10);
+const newsCategories = getNewsCategories(latestNews);
+const featuredEvents = allEvents.slice(0, 2);
+const latestResults = [...allResults]
+	.sort((a, b) => b.year - a.year)
+	.slice(0, 3);
+const latestGalleries = [...allGalleries]
+	.sort((a, b) => b.year - a.year)
+	.slice(0, 3);
 
-const carouselImages = [
-	{ src: "/media/home/home-01.jpg", alt: "玉名市陸上競技協会 活動写真 1" },
-	{ src: "/media/home/home-02.jpg", alt: "玉名市陸上競技協会 活動写真 2" },
-	{ src: "/media/home/home-03.jpg", alt: "玉名市陸上競技協会 活動写真 3" },
-	{ src: "/media/home/home-04.jpg", alt: "玉名市陸上競技協会 活動写真 4" },
-	{ src: "/media/home/home-05.jpg", alt: "玉名市陸上競技協会 活動写真 5" },
-	{ src: "/media/home/home-06.jpg", alt: "玉名市陸上競技協会 活動写真 6" },
+const heroSlides: readonly HeroSlide[] = [
+	{
+		src: "/media/home/home-01.jpg",
+		alt: "玉名市民マラソン大会でスタートを切る小学生ランナー",
+		width: 1600,
+		height: 1068,
+		objectPosition: "center 38%",
+		caption: "玉名市民マラソン大会 スタート風景",
+	},
+	{
+		src: "/media/home/home-03.jpg",
+		alt: "青空の下で笑顔で走る親子と子どもたち",
+		width: 1169,
+		height: 837,
+		objectPosition: "center 40%",
+		caption: "世代を超えて楽しむ玉名の陸上活動",
+	},
+	{
+		src: "/media/home/home-05.jpg",
+		alt: "沿道の声援を受けて力走する選手たち",
+		width: 1600,
+		height: 1068,
+		objectPosition: "center 35%",
+		caption: "地域とともに走る市民マラソン",
+	},
+	{
+		src: "/media/home/home-06.jpg",
+		alt: "熊日郡市対抗女子駅伝に出場した玉名市代表選手",
+		width: 1479,
+		height: 1109,
+		objectPosition: "center 30%",
+		caption: "熊日郡市対抗女子駅伝 玉名市チーム",
+	},
+	{
+		src: "/media/home/home-02.jpg",
+		alt: "夜間練習会後に笑顔を見せるランナーたち",
+		width: 1440,
+		height: 1295,
+		objectPosition: "center 35%",
+		caption: "ナイター強化練習会",
+	},
+];
+
+const quickLinks = [
+	{
+		href: "/events",
+		icon: "flag" as const,
+		title: "大会・申込",
+		desc: "要項・選考・申込",
+		tone: "accent",
+	},
+	{
+		href: "/results",
+		icon: "trophy" as const,
+		title: "大会結果",
+		desc: "年度別リザルト・PDF",
+		tone: "brand",
+	},
+	{
+		href: "/practice",
+		icon: "running" as const,
+		title: "練習会",
+		desc: "強化練習・個人/団体申込",
+		tone: "success",
+	},
+	{
+		href: "/schedule",
+		icon: "calendar" as const,
+		title: "スケジュール",
+		desc: "年間大会・行事予定",
+		tone: "info",
+	},
 ];
 ---
 
 <Base
 	title="ホーム"
-	description="熊本県玉名市陸上競技協会の公式情報ポータル。新着情報、大会申し込み、大会結果、練習会、スケジュールをご案内します。"
+	fullBleedMain
+	description="熊本県玉名市陸上競技協会の公式情報ポータル。新着情報、大会申し込み、大会結果、写真ギャラリー、練習会、スケジュールをご案内します。"
 >
-	<div class="page-header">
-		<h1 class="page-title">ホーム</h1>
-		<p class="page-lead">熊本県玉名市陸上競技協会 公式情報ポータル</p>
-	</div>
+	<HeroShowcase slides={heroSlides} />
 
-	<Carousel images={carouselImages} />
-
-	<section class="hero-card" aria-label="協会メッセージ">
-		<div class="hero-content">
-			<span class="badge">ようこそ</span>
-			<h2 class="hero-heading">
-				陸上競技を ここ 玉名市から 盛り上げたい！！<br />
-				選手として頑張る皆様を 全力でサポート致します。
-			</h2>
-			<p class="hero-text">
-				玉名市内の陸上競技大会の案内・結果速報、強化練習会や県民体育祭・郡市対抗熊日駅伝の選考情報などを随時発信しています。
-			</p>
-			<div class="hero-actions">
-				<a href="/events" class="btn btn-primary">大会申し込み＆お知らせ</a>
-				<a href="/results" class="btn btn-secondary">大会結果を見る</a>
-			</div>
+	<section class="container quick-strip" aria-label="主要メニュー">
+		<div class="quick-grid">
+			{quickLinks.map((item) => (
+				<a href={item.href} class="quick-card">
+					<span class={`quick-icon quick-icon--${item.tone}`} aria-hidden="true">
+						<Icon name={item.icon} size={22} />
+					</span>
+					<span class="quick-body">
+						<span class="quick-title">{item.title}</span>
+						<span class="quick-desc">{item.desc}</span>
+					</span>
+					<Icon name="arrow-right" size={16} class="quick-arrow" />
+				</a>
+			))}
 		</div>
 	</section>
 
-	<section aria-labelledby="news-heading">
-		<h2 id="news-heading" class="section-heading">【新着情報】</h2>
-		{
-			latestNews.length === 0 ? (
-				<div class="notice-box">現在、新着情報はありません。</div>
-			) : (
-				<ul class="news-list">
-					{latestNews.map((item) => (
-						<li class="news-item">
-							<time class="news-date">{formatDisplayDate(item.publishedDate)}</time>
-							{item.categoryLabel && <span class="badge">{item.categoryLabel}</span>}
-							<a href={item.linkUrl || "/events"} class="news-title">
-								{item.title}
-							</a>
-						</li>
-					))}
-				</ul>
-			)
-		}
-	</section>
+	<div class="container">
+		{featuredEvents.length > 0 && (
+			<section class="section-block" aria-labelledby="pickup-heading">
+				<div class="section-header">
+					<div>
+						<span class="section-eyebrow">PICK UP</span>
+						<h2 id="pickup-heading" class="section-heading">注目の大会・選考会</h2>
+					</div>
+					<a href="/events" class="section-more">
+						<span>すべて見る</span>
+						<Icon name="arrow-right" size={16} />
+					</a>
+				</div>
+				<div class="card-grid card-grid--2">
+					{featuredEvents.map((event) => {
+						const title = cleanDisplayTitle(event.title);
+						const formHref = sanitizeHref(event.entryFormUrl);
+						const isSelection = title.includes("選考基準");
+						return (
+							<article class="card card--interactive pickup-card">
+								<div class="card-meta">
+									<span class={`badge ${isSelection ? "badge--brand" : "badge--accent"}`}>
+										{isSelection ? "選考基準・要項" : "注目・案内中"}
+									</span>
+								</div>
+								<h3 class="card-title">{title}</h3>
+								<div class="pickup-meta-list">
+									<div class="pickup-meta-item">
+										<Icon name="calendar" size={15} />
+										<span>{event.eventDate}</span>
+									</div>
+									<div class="pickup-meta-item">
+										<Icon name="map-pin" size={15} />
+										<span>{event.venue}</span>
+									</div>
+								</div>
+								<div class="card-actions">
+									{formHref ? (
+										<>
+											<a
+												href={formHref}
+												target="_blank"
+												rel="noopener noreferrer"
+												class="btn btn-accent"
+											>
+												<span>申し込む（Googleフォーム）</span>
+												<Icon name="external" size={15} />
+											</a>
+											<a href="/events" class="btn btn-ghost">詳細を確認</a>
+										</>
+									) : (
+										<a href="/events" class="btn btn-primary">
+											<span>詳細・要項を見る</span>
+											<Icon name="arrow-right" size={15} />
+										</a>
+									)}
+								</div>
+							</article>
+						);
+					})}
+				</div>
+			</section>
+		)}
 
-	<section aria-labelledby="sns-heading" style="margin-top: 2.5rem;">
-		<h2 id="sns-heading" class="section-heading">Instagram</h2>
-		<div class="card sns-card">
-			<div class="sns-row">
-				<a
-					href="https://www.instagram.com/tama_ri.ku/"
-					target="_blank"
-					rel="noopener noreferrer"
-					aria-label="Instagram (@tama_ri.ku)"
-				>
-					<img
-						src="/media/home/home-07.jpg"
-						alt="Instagram アイコン"
-						width="72"
-						height="72"
-						class="sns-icon"
-					/>
-				</a>
+		<section class="section-block" aria-labelledby="news-heading">
+			<div class="section-header">
 				<div>
-					<p style="margin: 0 0 0.75rem;">
-						練習・大会日程や 日々の様子を紹介しています。
+					<span class="section-eyebrow">NEWS</span>
+					<h2 id="news-heading" class="section-heading">新着情報</h2>
+				</div>
+			</div>
+
+			{latestNews.length === 0 ? (
+				<EmptyState title="現在、新着情報はありません。" icon="info" />
+			) : (
+				<>
+					{newsCategories.length > 1 && (
+						<div class="filter-bar" role="group" aria-label="新着情報のカテゴリ絞り込み" data-news-filters>
+							<button type="button" class="chip is-active" aria-pressed="true" data-news-filter="all">
+								すべて
+							</button>
+							{newsCategories.map((cat) => (
+								<button type="button" class="chip" aria-pressed="false" data-news-filter={cat}>
+									{cat}
+								</button>
+							))}
+						</div>
+					)}
+
+					<ul class="news-list" data-news-list>
+						{latestNews.map((item) => {
+							const href = sanitizeHref(item.linkUrl);
+							const external = isExternalHref(href);
+							const tone = getCategoryTone(item.categoryLabel);
+							const cleanTitle = cleanDisplayTitle(item.title);
+							return (
+								<li class="news-item" data-news-category={item.categoryLabel ?? ""}>
+									<time class="news-date tnum">{formatDisplayDate(item.publishedDate)}</time>
+									{item.categoryLabel && (
+										<span class={`badge badge--${tone} news-badge`}>{item.categoryLabel}</span>
+									)}
+									{href ? (
+										<a
+											href={href}
+											class="news-title"
+											target={external ? "_blank" : undefined}
+											rel={external ? "noopener noreferrer" : undefined}
+										>
+											<span>{cleanTitle}</span>
+											<Icon name={external ? "external" : "chevron-right"} size={16} class="news-arrow" />
+										</a>
+									) : (
+										<span class="news-title news-title--plain">{cleanTitle}</span>
+									)}
+								</li>
+							);
+						})}
+					</ul>
+					<div id="news-empty" hidden style="margin-top: 1rem;">
+						<EmptyState
+							title="該当する新着情報はありません"
+							description="別のカテゴリをお試しください。"
+							resetButtonId="news-reset-btn"
+							actionLabel="すべて表示"
+						/>
+					</div>
+				</>
+			)}
+		</section>
+
+		{latestResults.length > 0 && (
+			<section class="section-block" aria-labelledby="latest-results-heading">
+				<div class="section-header">
+					<div>
+						<span class="section-eyebrow">RESULTS</span>
+						<h2 id="latest-results-heading" class="section-heading">最新の大会結果</h2>
+					</div>
+					<a href="/results" class="section-more">
+						<span>結果一覧へ</span>
+						<Icon name="arrow-right" size={16} />
+					</a>
+				</div>
+				<div class="card-grid">
+					{latestResults.map((item) => {
+						const action = resolveResultAction(item);
+						const category = classifyResultCategory(item.title);
+						const external = action.kind === "external_pdf";
+						return (
+							<article class="card card--interactive">
+								<div class="card-meta">
+									<span class="badge badge--brand">{getResultCategoryLabel(category)}</span>
+									<span class="tnum">{item.year}年</span>
+								</div>
+								<h3 class="card-title">{cleanDisplayTitle(item.title)}</h3>
+								{item.eventDate && (
+									<div class="card-meta">
+										<Icon name="calendar" size={14} />
+										<span>{item.eventDate}</span>
+									</div>
+								)}
+								<div class="card-actions">
+									<a
+										href={action.href}
+										target={external ? "_blank" : undefined}
+										rel={external ? "noopener noreferrer" : undefined}
+										class={`btn ${action.kind === "unavailable" ? "btn-muted" : "btn-secondary"}`}
+									>
+										<span>{action.label}</span>
+										<Icon name={external ? "external" : "arrow-right"} size={15} />
+									</a>
+								</div>
+							</article>
+						);
+					})}
+				</div>
+			</section>
+		)}
+
+		{latestGalleries.length > 0 && (
+			<section class="section-block" aria-labelledby="latest-gallery-heading">
+				<div class="section-header">
+					<div>
+						<span class="section-eyebrow">GALLERY</span>
+						<h2 id="latest-gallery-heading" class="section-heading">写真ギャラリー</h2>
+					</div>
+					<a href="/gallery" class="section-more">
+						<span>アルバム一覧へ</span>
+						<Icon name="arrow-right" size={16} />
+					</a>
+				</div>
+				<div class="card-grid">
+					{latestGalleries.map((item) => {
+						const thumbSrc = item.coverImage?.src ?? item.coverSrc;
+						return (
+							<a href={`/gallery/${item.slug}`} class="gallery-preview-card">
+								<div class="gallery-preview-media">
+									{thumbSrc && (
+										<img
+											src={thumbSrc}
+											alt={cleanDisplayTitle(item.title)}
+											loading="lazy"
+											decoding="async"
+										/>
+									)}
+									{item.photoCountLabel && (
+										<span class="gallery-count-pill">
+											<Icon name="camera" size={13} />
+											<span>{item.photoCountLabel}</span>
+										</span>
+									)}
+								</div>
+								<div class="gallery-preview-body">
+									<span class="gallery-preview-year tnum">{item.year}年</span>
+									<h3 class="gallery-preview-title">{cleanDisplayTitle(item.title)}</h3>
+								</div>
+							</a>
+						);
+					})}
+				</div>
+			</section>
+		)}
+
+		<section class="section-block" aria-labelledby="sns-heading">
+			<div class="ig-banner">
+				<div class="ig-copy">
+					<span class="ig-badge">
+						<Icon name="instagram" size={15} />
+						<span>OFFICIAL INSTAGRAM</span>
+					</span>
+					<h2 id="sns-heading" class="ig-title">日々の練習や大会の模様を発信中</h2>
+					<p class="ig-text">
+						玉名市陸上競技協会の公式アカウント（@tama_ri.ku）では、練習会のお知らせや当日の雰囲気を写真・動画でリアルタイムにお届けしています。
 					</p>
 					<a
 						href="https://www.instagram.com/tama_ri.ku/"
 						target="_blank"
 						rel="noopener noreferrer"
-						class="btn btn-primary"
+						class="btn ig-btn"
 					>
-						@tama_ri.ku を開く
+						<Icon name="instagram" size={18} />
+						<span>@tama_ri.ku をフォロー</span>
+						<Icon name="external" size={15} />
 					</a>
 				</div>
+				<div class="ig-mosaic" aria-hidden="true">
+					<img src="/media/home/home-03.jpg" alt="" loading="lazy" decoding="async" />
+					<img src="/media/home/home-06.jpg" alt="" loading="lazy" decoding="async" />
+					<img src="/media/home/home-04.jpg" alt="" loading="lazy" decoding="async" />
+				</div>
 			</div>
-		</div>
-	</section>
+		</section>
+	</div>
 </Base>
 
+<script>
+	const filterBtns = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-news-filter]"));
+	const newsItems = Array.from(document.querySelectorAll<HTMLLIElement>("[data-news-category]"));
+	const emptyBox = document.getElementById("news-empty");
+	const resetBtn = document.getElementById("news-reset-btn");
+
+	if (filterBtns.length > 0 && newsItems.length > 0) {
+		const applyFilter = (category: string) => {
+			filterBtns.forEach((btn) => {
+				const active = btn.dataset.newsFilter === category;
+				btn.classList.toggle("is-active", active);
+				btn.setAttribute("aria-pressed", String(active));
+			});
+			let visible = 0;
+			newsItems.forEach((item) => {
+				const show = category === "all" || item.dataset.newsCategory === category;
+				item.hidden = !show;
+				if (show) visible += 1;
+			});
+			if (emptyBox) emptyBox.hidden = visible > 0;
+		};
+
+		filterBtns.forEach((btn) => {
+			btn.addEventListener("click", () => applyFilter(btn.dataset.newsFilter ?? "all"));
+		});
+		resetBtn?.addEventListener("click", () => applyFilter("all"));
+	}
+</script>
+
 <style>
-	.hero-card {
-		background: linear-gradient(135deg, #06417c 0%, #0d5aa7 100%);
-		color: #ffffff;
-		border-radius: var(--radius-lg);
-		padding: 1.75rem;
+	/* Quick Overlap Strip */
+	.quick-strip {
+		position: relative;
+		z-index: 5;
+		margin-top: -2.25rem;
+	}
+
+	.quick-grid {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: var(--space-3);
+	}
+
+	.quick-card {
+		background: var(--color-surface);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-md);
+		padding: var(--space-4) var(--space-5);
 		box-shadow: var(--shadow-md);
-		margin-bottom: 2rem;
-	}
-
-	.hero-card .badge {
-		background: rgba(255, 255, 255, 0.2);
-		color: #ffffff;
-	}
-
-	.hero-heading {
-		margin: 0.75rem 0;
-		font-size: clamp(1.15rem, 2.2vw, 1.5rem);
-		line-height: 1.5;
-		color: #ffffff;
-	}
-
-	.hero-text {
-		margin: 0 0 1.25rem;
-		color: #e2e8f0;
-		font-size: 0.95rem;
-	}
-
-	.hero-actions {
 		display: flex;
-		flex-wrap: wrap;
-		gap: 0.75rem;
+		align-items: center;
+		gap: var(--space-3);
+		text-decoration: none;
+		color: var(--color-text);
+		min-width: 0;
+		transition:
+			transform var(--duration-base) var(--ease-out),
+			border-color var(--duration-fast) var(--ease-out),
+			box-shadow var(--duration-base) var(--ease-out);
 	}
 
-	.hero-actions .btn-primary {
-		background: #ffffff;
-		color: var(--color-navy);
+	.quick-card:hover {
+		transform: translateY(-3px);
+		border-color: var(--color-brand-600);
+		box-shadow: var(--shadow-lg);
+		text-decoration: none;
+		color: var(--color-brand-900);
 	}
 
-	.hero-actions .btn-primary:hover {
-		background: #f1f5f9;
+	.quick-icon {
+		width: 44px;
+		height: 44px;
+		border-radius: 12px;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		flex-shrink: 0;
 	}
 
-	.hero-actions .btn-secondary {
-		background: rgba(255, 255, 255, 0.14);
-		color: #ffffff;
-		border-color: rgba(255, 255, 255, 0.35);
+	.quick-icon--accent {
+		background: var(--color-accent-50);
+		color: var(--color-accent-600);
 	}
 
-	.hero-actions .btn-secondary:hover {
-		background: rgba(255, 255, 255, 0.24);
+	.quick-icon--brand {
+		background: var(--color-brand-50);
+		color: var(--color-brand-800);
 	}
 
+	.quick-icon--success {
+		background: var(--color-success-bg);
+		color: var(--color-success-fg);
+	}
+
+	.quick-icon--info {
+		background: var(--color-info-bg);
+		color: var(--color-info-fg);
+	}
+
+	.quick-body {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+		flex: 1;
+	}
+
+	.quick-title {
+		font-size: 0.96rem;
+		font-weight: 800;
+		color: var(--color-brand-950);
+	}
+
+	.quick-desc {
+		font-size: var(--text-xs);
+		color: var(--color-text-muted);
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	:global(.quick-arrow) {
+		color: var(--color-neutral-400);
+		flex-shrink: 0;
+		transition: transform var(--duration-fast) var(--ease-out);
+	}
+
+	.quick-card:hover :global(.quick-arrow) {
+		color: var(--color-accent-600);
+		transform: translateX(3px);
+	}
+
+	/* Pickup */
+	.pickup-meta-list {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-1);
+		padding: var(--space-3) var(--space-4);
+		border-radius: var(--radius-sm);
+		background: var(--color-neutral-50);
+		border: 1px solid var(--color-neutral-100);
+		font-size: var(--text-sm);
+		color: var(--color-text-body);
+	}
+
+	.pickup-meta-item {
+		display: flex;
+		align-items: flex-start;
+		gap: var(--space-2);
+	}
+
+	.pickup-meta-item :global(svg) {
+		margin-top: 0.25rem;
+		color: var(--color-brand-700);
+		flex-shrink: 0;
+	}
+
+	/* News List */
 	.news-list {
 		list-style: none;
 		padding: 0;
 		margin: 0;
+		background: var(--color-surface);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-md);
-		background: var(--color-bg);
+		box-shadow: var(--shadow-sm);
+		overflow: hidden;
 	}
 
 	.news-item {
-		display: flex;
-		flex-wrap: wrap;
+		display: grid;
+		grid-template-columns: 6.75rem 6rem 1fr;
 		align-items: center;
-		gap: 0.65rem 0.9rem;
-		padding: 0.9rem 1.1rem;
+		gap: var(--space-3) var(--space-4);
+		padding: var(--space-4) var(--space-5);
 		border-bottom: 1px solid var(--color-border);
+		transition: background-color var(--duration-fast) var(--ease-out);
+	}
+
+	.news-item[hidden] {
+		display: none;
 	}
 
 	.news-item:last-child {
 		border-bottom: none;
 	}
 
+	.news-item:hover {
+		background: var(--color-brand-50);
+	}
+
 	.news-date {
-		font-variant-numeric: tabular-nums;
+		font-size: var(--text-sm);
 		font-weight: 700;
 		color: var(--color-text-muted);
-		font-size: 0.9rem;
-		min-width: 6.5rem;
+	}
+
+	.news-badge {
+		justify-content: center;
 	}
 
 	.news-title {
-		font-weight: 600;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-2);
 		color: var(--color-text);
-		flex: 1;
-		min-width: 200px;
+		font-weight: 600;
+		font-size: 0.96rem;
+		text-decoration: none;
+		min-width: 0;
+		overflow-wrap: anywhere;
 	}
 
 	.news-title:hover {
-		color: var(--color-navy);
+		color: var(--color-brand-800);
+		text-decoration: none;
 	}
 
-	.sns-row {
+	:global(.news-arrow) {
+		color: var(--color-neutral-400);
+		flex-shrink: 0;
+	}
+
+	.news-item:hover :global(.news-arrow) {
+		color: var(--color-accent-600);
+	}
+
+	/* Gallery Preview Cards */
+	.gallery-preview-card {
+		background: var(--color-surface);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-md);
+		overflow: hidden;
+		text-decoration: none;
+		color: var(--color-text);
 		display: flex;
-		align-items: center;
-		gap: 1.25rem;
-		flex-wrap: wrap;
+		flex-direction: column;
+		box-shadow: var(--shadow-sm);
+		transition:
+			transform var(--duration-base) var(--ease-out),
+			box-shadow var(--duration-base) var(--ease-out),
+			border-color var(--duration-fast) var(--ease-out);
 	}
 
-	.sns-icon {
-		border-radius: 14px;
-		display: block;
+	.gallery-preview-card:hover {
+		transform: translateY(-3px);
+		box-shadow: var(--shadow-md);
+		border-color: var(--color-brand-600);
+		text-decoration: none;
+	}
+
+	.gallery-preview-media {
+		position: relative;
+		aspect-ratio: 16 / 10;
+		background: var(--color-neutral-100);
+		overflow: hidden;
+	}
+
+	.gallery-preview-media img {
+		width: 100%;
+		height: 100%;
 		object-fit: cover;
+		display: block;
+		transition: transform 0.4s var(--ease-out);
+	}
+
+	.gallery-preview-card:hover .gallery-preview-media img {
+		transform: scale(1.04);
+	}
+
+	.gallery-count-pill {
+		position: absolute;
+		right: var(--space-3);
+		bottom: var(--space-3);
+		display: inline-flex;
+		align-items: center;
+		gap: 0.3rem;
+		padding: 0.25rem 0.6rem;
+		border-radius: var(--radius-full);
+		background: rgba(4, 25, 48, 0.78);
+		color: var(--color-white);
+		font-size: var(--text-xs);
+		font-weight: 700;
+		backdrop-filter: blur(4px);
+	}
+
+	.gallery-preview-body {
+		padding: var(--space-4) var(--space-5);
+		display: flex;
+		flex-direction: column;
+		gap: 0.25rem;
+	}
+
+	.gallery-preview-year {
+		font-size: var(--text-xs);
+		font-weight: 700;
+		color: var(--color-accent-600);
+	}
+
+	.gallery-preview-title {
+		margin: 0;
+		font-size: var(--text-base);
+		font-weight: 700;
+		color: var(--color-text);
+		line-height: 1.4;
+	}
+
+	/* Instagram Banner */
+	.ig-banner {
+		background: linear-gradient(125deg, var(--color-brand-950) 0%, var(--color-brand-800) 100%);
+		border-radius: var(--radius-lg);
+		padding: var(--space-8);
+		color: var(--color-white);
+		display: grid;
+		grid-template-columns: 1.2fr 1fr;
+		gap: var(--space-8);
+		align-items: center;
+		box-shadow: var(--shadow-lg);
+		overflow: hidden;
+	}
+
+	.ig-badge {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-2);
+		padding: 0.3rem 0.75rem;
+		border-radius: var(--radius-full);
+		background: rgba(255, 255, 255, 0.14);
+		font-family: var(--font-display);
+		font-size: var(--text-xs);
+		font-weight: 800;
+		letter-spacing: 0.1em;
+		color: var(--color-white);
+	}
+
+	.ig-title {
+		margin: var(--space-3) 0;
+		font-size: var(--text-xl);
+		font-weight: 800;
+		line-height: 1.35;
+		color: var(--color-white);
+	}
+
+	.ig-text {
+		margin: 0 0 var(--space-5);
+		font-size: var(--text-sm);
+		color: rgba(226, 232, 240, 0.92);
+		line-height: 1.8;
+	}
+
+	.ig-btn {
+		background: var(--color-white);
+		color: var(--color-brand-950);
+		border-radius: var(--radius-full);
+		padding-inline: var(--space-6);
+	}
+
+	.ig-btn:hover {
+		background: var(--color-accent-50);
+		color: var(--color-accent-700);
+	}
+
+	.ig-mosaic {
+		display: grid;
+		grid-template-columns: 1.2fr 1fr;
+		grid-template-rows: 110px 110px;
+		gap: var(--space-2);
+	}
+
+	.ig-mosaic img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		border-radius: var(--radius-sm);
+		display: block;
+	}
+
+	.ig-mosaic img:first-child {
+		grid-row: 1 / 3;
+	}
+
+	@media (max-width: 959px) {
+		.quick-grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+
+		.ig-banner {
+			grid-template-columns: 1fr;
+		}
+	}
+
+	@media (max-width: 767px) {
+		.quick-strip {
+			margin-top: -1.75rem;
+		}
+
+		.quick-card {
+			padding: var(--space-3) var(--space-3);
+			gap: var(--space-2);
+		}
+
+		.quick-icon {
+			width: 36px;
+			height: 36px;
+			border-radius: 10px;
+		}
+
+		.quick-title {
+			font-size: 0.875rem;
+			white-space: nowrap;
+		}
+
+		.quick-desc,
+		:global(.quick-arrow) {
+			display: none;
+		}
+
+		.news-item {
+			grid-template-columns: auto auto;
+			grid-template-areas:
+				"date badge"
+				"title title";
+			gap: var(--space-2) var(--space-3);
+			padding: var(--space-4);
+		}
+
+		.news-date {
+			grid-area: date;
+		}
+
+		.news-badge {
+			grid-area: badge;
+			justify-self: start;
+		}
+
+		.news-title {
+			grid-area: title;
+		}
+
+		.ig-banner {
+			padding: var(--space-6);
+		}
+
+		.ig-mosaic {
+			grid-template-rows: 88px 88px;
+		}
 	}
 </style>

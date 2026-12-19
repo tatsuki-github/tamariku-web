@@ -1,7 +1,12 @@
 ---
 import { Image, PortableText } from "emdash/ui";
 import Base from "../../layouts/Base.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import Lightbox from "../../components/Lightbox.astro";
+import EmptyState from "../../components/EmptyState.astro";
+import Icon from "../../components/Icon.astro";
 import { fetchGalleryDetail } from "../../data/cms";
+import { cleanDisplayTitle } from "../../domain/format";
 import { parseGallerySections } from "../../domain/results";
 
 const { slug } = Astro.params;
@@ -14,137 +19,189 @@ if (!entry) {
 	return Astro.redirect("/404");
 }
 
+const title = cleanDisplayTitle(String(entry.data.title ?? "ギャラリー"));
 const coverImage = entry.data.cover_image as
 	| { id: string; src?: string; alt?: string }
 	| undefined;
 const sections = parseGallerySections(entry.data.sections);
+const totalPhotos = sections.reduce((sum, s) => sum + s.photos.length, 0);
+const dateText = entry.data.event_date ? String(entry.data.event_date) : `${entry.data.year}年`;
+const countText = entry.data.photo_count_label
+	? String(entry.data.photo_count_label)
+	: totalPhotos > 0
+		? `${totalPhotos}枚`
+		: "";
 ---
 
 <Base
-	title={String(entry.data.title ?? "ギャラリー")}
-	description={entry.data.notes ? String(entry.data.notes) : undefined}
+	title={title}
+	description={entry.data.notes ? String(entry.data.notes) : `${title}の写真ギャラリー`}
 	content={{ collection: "galleries", id: String(entry.data.id), slug: entry.id }}
 >
-	<div class="page-header">
-		<a href="/gallery" style="font-size: 0.88rem; display: inline-block; margin-bottom: 0.5rem;">
-			← ギャラリー一覧へ戻る
-		</a>
-		<h1 class="page-title">{entry.data.title}</h1>
-		<p class="page-lead">
-			{entry.data.event_date ? `${entry.data.event_date}` : `${entry.data.year}年`}
-			{entry.data.photo_count_label ? `（${entry.data.photo_count_label}）` : ""}
-		</p>
-	</div>
+	<PageHeader
+		eyebrow={`${entry.data.year} GALLERY`}
+		title={title}
+		lead={`${dateText}${countText ? ` ／ ${countText}` : ""} — 写真をクリックすると拡大表示・保存できます`}
+		breadcrumbs={[
+			{ label: "ホーム", href: "/" },
+			{ label: "ギャラリー", href: "/gallery" },
+			{ label: title },
+		]}
+	/>
 
-	{entry.data.notes && <div class="notice-box">{entry.data.notes}</div>}
+	{entry.data.notes && (
+		<div class="notice-box notice-box--info">
+			<Icon name="info" size={18} />
+			<div>{entry.data.notes}</div>
+		</div>
+	)}
 
-	{
-		coverImage?.src && (
-			<div style="margin-bottom: 1.5rem; border-radius: 10px; overflow: hidden;">
-				<Image image={coverImage} />
-			</div>
-		)
-	}
+	{sections.length > 1 && (
+		<div class="filter-bar" role="group" aria-label="写真セクション切替">
+			<button type="button" class="chip is-active" aria-pressed="true" data-sec-filter="all">
+				すべて（{totalPhotos}）
+			</button>
+			{sections.map((section, idx) => (
+				<button
+					type="button"
+					class="chip"
+					aria-pressed="false"
+					data-sec-filter={`sec-${idx}`}
+				>
+					{cleanDisplayTitle(section.heading)}（{section.photos.length}）
+				</button>
+			))}
+		</div>
+	)}
 
-	{
-		sections.map((section) => (
-			<section class="gallery-section">
-				<h2 class="section-heading">{section.heading}</h2>
+	{sections.length === 0 && coverImage?.src && (
+		<div class="album-hero-cover">
+			<Image image={coverImage} />
+		</div>
+	)}
+
+	{sections.length === 0 && !coverImage?.src ? (
+		<EmptyState
+			icon="camera"
+			title="写真はまだ登録されていません。"
+			actionLabel="ギャラリー一覧へ戻る"
+			actionHref="/gallery"
+		/>
+	) : (
+		sections.map((section, idx) => (
+			<section class="gallery-section" data-gallery-sec={`sec-${idx}`}>
+				<div class="section-header" style="margin-bottom: 1rem;">
+					<h2 class="section-heading">{cleanDisplayTitle(section.heading)}</h2>
+					<span class="badge badge--neutral tnum">{section.photos.length}枚</span>
+				</div>
 				<div class="photo-grid">
-					{section.photos.map((photo) => (
+					{section.photos.map((photo, photoIdx) => (
 						<button
 							type="button"
 							class="photo-card"
 							data-lightbox-src={photo.src}
-							data-lightbox-alt={photo.alt}
-							aria-label={`${photo.alt} を拡大表示`}
+							data-lightbox-alt={photo.alt || `${title} 写真 ${photoIdx + 1}`}
+							aria-label={`${photo.alt || `${title} 写真 ${photoIdx + 1}`} を拡大表示`}
 						>
-							<img src={photo.src} alt={photo.alt} loading="lazy" />
+							<img
+								src={photo.src}
+								alt={photo.alt || `${title} 写真 ${photoIdx + 1}`}
+								loading={idx === 0 && photoIdx < 8 ? "eager" : "lazy"}
+								decoding="async"
+							/>
+							<span class="photo-hover-hint" aria-hidden="true">
+								<Icon name="camera" size={16} />
+							</span>
 						</button>
 					))}
 				</div>
 			</section>
 		))
-	}
+	)}
 
-	{
-		entry.data.content && Array.isArray(entry.data.content) && entry.data.content.length > 0 && (
-			<div class="rich-content" style="margin-top: 1.5rem;">
-				<PortableText value={entry.data.content} />
-			</div>
-		)
-	}
-
-	<dialog id="gallery-lightbox" class="lightbox" aria-label="写真拡大表示">
-		<div class="lightbox-inner">
-			<button type="button" id="lightbox-close" class="lightbox-close" aria-label="閉じる">
-				✕ 閉じる
-			</button>
-			<img id="lightbox-img" src="" alt="" />
-			<div class="lightbox-footer">
-				<span id="lightbox-caption"></span>
-				<a id="lightbox-download" href="" download class="btn btn-primary">
-					画像を保存
-				</a>
-			</div>
+	{entry.data.content && Array.isArray(entry.data.content) && entry.data.content.length > 0 && (
+		<div class="card rich-content" style="margin-top: 2rem;">
+			<PortableText value={entry.data.content} />
 		</div>
-	</dialog>
+	)}
+
+	<div class="detail-back-bar">
+		<a href="/gallery" class="btn btn-outline">
+			<Icon name="arrow-left" size={16} />
+			<span>ギャラリー一覧へ戻る</span>
+		</a>
+		<span class="back-tip">
+			※写真は拡大画面の「画像を保存」ボタンから保存できます
+		</span>
+	</div>
+
+	<Lightbox />
 </Base>
 
 <script>
-	const dialog = document.getElementById("gallery-lightbox") as HTMLDialogElement | null;
-	const imgEl = document.getElementById("lightbox-img") as HTMLImageElement | null;
-	const captionEl = document.getElementById("lightbox-caption");
-	const downloadEl = document.getElementById("lightbox-download") as HTMLAnchorElement | null;
-	const closeBtn = document.getElementById("lightbox-close");
+	const secBtns = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-sec-filter]"));
+	const secBlocks = Array.from(document.querySelectorAll<HTMLElement>("[data-gallery-sec]"));
 
-	if (dialog && imgEl && downloadEl) {
-		document.querySelectorAll("[data-lightbox-src]").forEach((btn) => {
+	if (secBtns.length > 0) {
+		secBtns.forEach((btn) => {
 			btn.addEventListener("click", () => {
-				const src = btn.getAttribute("data-lightbox-src") || "";
-				const alt = btn.getAttribute("data-lightbox-alt") || "";
-				imgEl.src = src;
-				imgEl.alt = alt;
-				if (captionEl) captionEl.textContent = alt;
-				downloadEl.href = src;
-				dialog.showModal();
+				const target = btn.dataset.secFilter ?? "all";
+				secBtns.forEach((b) => {
+					const active = b === btn;
+					b.classList.toggle("is-active", active);
+					b.setAttribute("aria-pressed", String(active));
+				});
+				secBlocks.forEach((block) => {
+					block.hidden = target !== "all" && block.dataset.gallerySec !== target;
+				});
 			});
-		});
-
-		closeBtn?.addEventListener("click", () => dialog.close());
-		dialog.addEventListener("click", (e) => {
-			if (e.target === dialog) {
-				dialog.close();
-			}
 		});
 	}
 </script>
 
 <style>
+	.album-hero-cover {
+		margin-bottom: var(--space-8);
+		border-radius: var(--radius-md);
+		overflow: hidden;
+		box-shadow: var(--shadow-md);
+	}
+
 	.gallery-section {
-		margin-bottom: 2rem;
+		margin-bottom: var(--space-10);
+	}
+
+	.gallery-section[hidden] {
+		display: none;
 	}
 
 	.photo-grid {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-		gap: 0.75rem;
+		grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+		gap: var(--space-3);
 	}
 
 	.photo-card {
+		position: relative;
 		padding: 0;
 		border: 1px solid var(--color-border);
-		border-radius: 8px;
+		border-radius: var(--radius-sm);
 		overflow: hidden;
-		background: var(--color-surface);
+		background: var(--color-neutral-100);
 		aspect-ratio: 4 / 3;
 		cursor: zoom-in;
-		transition: transform 0.15s ease, box-shadow 0.15s ease;
+		display: block;
+		width: 100%;
+		transition:
+			transform var(--duration-base) var(--ease-out),
+			box-shadow var(--duration-base) var(--ease-out),
+			border-color var(--duration-fast) var(--ease-out);
 	}
 
 	.photo-card:hover {
 		transform: translateY(-2px);
 		box-shadow: var(--shadow-md);
+		border-color: var(--color-brand-600);
 	}
 
 	.photo-card img {
@@ -152,55 +209,54 @@ const sections = parseGallerySections(entry.data.sections);
 		height: 100%;
 		object-fit: cover;
 		display: block;
+		transition: transform 0.35s var(--ease-out);
 	}
 
-	.lightbox {
-		border: none;
-		border-radius: var(--radius-lg);
-		padding: 0;
-		max-width: min(92vw, 960px);
-		max-height: 90vh;
-		background: #0f172a;
-		color: #ffffff;
-		box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+	.photo-card:hover img {
+		transform: scale(1.04);
 	}
 
-	.lightbox::backdrop {
-		background: rgba(15, 23, 42, 0.8);
+	.photo-hover-hint {
+		position: absolute;
+		right: 0.5rem;
+		bottom: 0.5rem;
+		width: 32px;
+		height: 32px;
+		border-radius: var(--radius-full);
+		background: rgba(4, 25, 48, 0.72);
+		color: var(--color-white);
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		opacity: 0;
+		transition: opacity var(--duration-fast) var(--ease-out);
 	}
 
-	.lightbox-inner {
-		display: flex;
-		flex-direction: column;
-		padding: 1rem;
-		gap: 0.75rem;
+	.photo-card:hover .photo-hover-hint,
+	.photo-card:focus-visible .photo-hover-hint {
+		opacity: 1;
 	}
 
-	.lightbox-close {
-		align-self: flex-end;
-		min-height: 44px;
-		padding: 0.4rem 1rem;
-		border-radius: 8px;
-		border: 1px solid rgba(255, 255, 255, 0.25);
-		background: rgba(255, 255, 255, 0.1);
-		color: #ffffff;
-		cursor: pointer;
-		font-weight: 700;
-	}
-
-	.lightbox-inner img {
-		max-width: 100%;
-		max-height: 70vh;
-		object-fit: contain;
-		border-radius: 6px;
-	}
-
-	.lightbox-footer {
+	.detail-back-bar {
+		margin-top: var(--space-10);
+		padding-top: var(--space-6);
+		border-top: 1px solid var(--color-border);
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 1rem;
 		flex-wrap: wrap;
-		font-size: 0.9rem;
+		gap: var(--space-3);
+	}
+
+	.back-tip {
+		font-size: var(--text-xs);
+		color: var(--color-text-muted);
+	}
+
+	@media (max-width: 639px) {
+		.photo-grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: var(--space-2);
+		}
 	}
 </style>

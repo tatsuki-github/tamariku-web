@@ -1,0 +1,117 @@
+---
+import Icon from "./Icon.astro";
+
+interface Props {
+	value: string;
+	label?: string;
+	copiedLabel?: string;
+	variant?: "outline" | "secondary" | "ghost";
+}
+
+const {
+	value,
+	label = "コピー",
+	copiedLabel = "コピーしました",
+	variant = "outline",
+} = Astro.props;
+---
+
+<button
+	type="button"
+	class={`btn btn-${variant} copy-btn`}
+	data-copy-value={value}
+	data-copy-label={label}
+	data-copied-label={copiedLabel}
+>
+	<span class="copy-icon-default"><Icon name="copy" size={15} /></span>
+	<span class="copy-icon-done" hidden><Icon name="check" size={15} /></span>
+	<span class="copy-btn-text">{label}</span>
+</button>
+<span class="sr-only" aria-live="polite" data-copy-status></span>
+
+<script>
+	async function copyText(text: string): Promise<boolean> {
+		if (navigator.clipboard?.writeText) {
+			try {
+				await navigator.clipboard.writeText(text);
+				return true;
+			} catch {
+				// Fallback below for non-secure or restricted contexts
+			}
+		}
+		try {
+			const textarea = document.createElement("textarea");
+			textarea.value = text;
+			textarea.setAttribute("readonly", "");
+			textarea.style.position = "fixed";
+			textarea.style.opacity = "0";
+			document.body.appendChild(textarea);
+			textarea.select();
+			const ok = document.execCommand("copy");
+			textarea.remove();
+			return ok;
+		} catch {
+			return false;
+		}
+	}
+
+	document.querySelectorAll<HTMLButtonElement>("[data-copy-value]").forEach((btn) => {
+		if (btn.dataset.copyBound === "true") return;
+		btn.dataset.copyBound = "true";
+
+		let resetTimer: number | undefined;
+		btn.addEventListener("click", async () => {
+			const value = btn.dataset.copyValue ?? "";
+			const defaultLabel = btn.dataset.copyLabel ?? "コピー";
+			const copiedLabel = btn.dataset.copiedLabel ?? "コピーしました";
+			const textEl = btn.querySelector(".copy-btn-text");
+			const iconDefault = btn.querySelector<HTMLElement>(".copy-icon-default");
+			const iconDone = btn.querySelector<HTMLElement>(".copy-icon-done");
+			const statusEl = btn.nextElementSibling as HTMLElement | null;
+
+			const ok = await copyText(value);
+			if (ok) {
+				btn.classList.add("is-copied");
+				if (textEl) textEl.textContent = copiedLabel;
+				if (iconDefault) iconDefault.hidden = true;
+				if (iconDone) iconDone.hidden = false;
+				if (statusEl?.hasAttribute("data-copy-status")) {
+					statusEl.textContent = `${value} をクリップボードにコピーしました`;
+				}
+			} else if (statusEl?.hasAttribute("data-copy-status")) {
+				statusEl.textContent = "コピーに失敗しました。手動で選択してコピーしてください。";
+				if (textEl) textEl.textContent = "手動コピーしてください";
+			}
+
+			if (resetTimer) window.clearTimeout(resetTimer);
+			resetTimer = window.setTimeout(() => {
+				btn.classList.remove("is-copied");
+				if (textEl) textEl.textContent = defaultLabel;
+				if (iconDefault) iconDefault.hidden = false;
+				if (iconDone) iconDone.hidden = true;
+				if (statusEl?.hasAttribute("data-copy-status")) {
+					statusEl.textContent = "";
+				}
+			}, 2200);
+		});
+	});
+</script>
+
+<style>
+	.copy-btn.is-copied {
+		background: var(--color-success-bg);
+		border-color: var(--color-success-border);
+		color: var(--color-success-fg);
+	}
+
+	.copy-icon-default,
+	.copy-icon-done {
+		display: inline-flex;
+		align-items: center;
+	}
+
+	.copy-icon-default[hidden],
+	.copy-icon-done[hidden] {
+		display: none;
+	}
+</style>

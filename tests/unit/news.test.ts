@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { formatDisplayDate, getLatestNews, sortNewsByDateDesc } from "../../src/domain/news";
+import {
+	filterNewsByCategory,
+	formatDisplayDate,
+	getCategoryTone,
+	getLatestNews,
+	getNewsCategories,
+	sortNewsByDateDesc,
+} from "../../src/domain/news";
 import type { NewsItem } from "../../src/domain/types";
 
 describe("news domain logic", () => {
@@ -29,5 +36,18 @@ describe("news domain logic", () => {
 		expect(formatDisplayDate("2026-10-29")).toBe("2026.10.29.");
 		expect(formatDisplayDate("2026.10.29.")).toBe("2026.10.29.");
 		expect(formatDisplayDate("2025.3.5")).toBe("2025.03.05.");
+	});
+
+	it("extracts unique categories and filters news items", () => {
+		const categorized: readonly NewsItem[] = [
+			{ slug: "1", title: "A", publishedDate: "2026.10.29", categoryLabel: "大会案内" },
+			{ slug: "2", title: "B", publishedDate: "2026.10.15", categoryLabel: "大会結果" },
+			{ slug: "3", title: "C", publishedDate: "2026.10.01", categoryLabel: "大会案内" },
+		];
+		expect(getNewsCategories(categorized)).toEqual(["大会案内", "大会結果"]);
+		expect(filterNewsByCategory(categorized, "大会案内").map((i) => i.slug)).toEqual(["1", "3"]);
+		expect(filterNewsByCategory(categorized, "all")).toHaveLength(3);
+		expect(getCategoryTone("大会案内")).toBe("accent");
+		expect(getCategoryTone("大会結果")).toBe("brand");
 	});
 });

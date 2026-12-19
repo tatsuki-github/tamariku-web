@@ -1,60 +1,308 @@
 ---
 import Base from "../../layouts/Base.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import EmptyState from "../../components/EmptyState.astro";
+import Icon from "../../components/Icon.astro";
 import { fetchResultsList } from "../../data/cms";
-import { groupByYearDesc, resolveResultAction } from "../../domain/results";
+import { cleanDisplayTitle, sanitizeHref } from "../../domain/format";
+import {
+	classifyResultCategory,
+	getResultCategoryLabel,
+	groupByYearDesc,
+	resolveResultAction,
+} from "../../domain/results";
+import type { ResultCategory } from "../../domain/types";
 
 const results = await fetchResultsList(Astro.cache);
 const yearGroups = groupByYearDesc(results);
+const availableYears = yearGroups.map((g) => g.year);
+
+const categoryOptions: readonly { value: ResultCategory | "all"; label: string }[] = [
+	{ value: "all", label: "すべて" },
+	{ value: "marathon", label: "市民マラソン" },
+	{ value: "ekiden", label: "駅伝" },
+	{ value: "championship", label: "陸上選手権" },
+];
 ---
 
 <Base
 	title="大会結果"
-	description="玉名市民マラソン大会、金栗駅伝大会、玉名陸上競技選手権大会などの大会結果アーカイブ。"
+	description="玉名市民マラソン大会、金栗駅伝大会、玉名陸上競技選手権大会などの年度別大会結果アーカイブ。"
 >
-	<div class="page-header">
-		<h1 class="page-title">大会結果</h1>
-		<p class="page-lead">本協会主催の大会結果を年度別に掲載いたします。</p>
-	</div>
+	<PageHeader
+		eyebrow="RESULTS ARCHIVE"
+		title="大会結果"
+		lead="本協会主催の大会結果を年度・種別ごとにご確認いただけます。"
+		breadcrumbs={[{ label: "ホーム", href: "/" }, { label: "大会結果" }]}
+	/>
 
 	{
 		yearGroups.length === 0 ? (
-			<div class="notice-box">大会結果はまだ登録されていません。</div>
+			<EmptyState
+				icon="trophy"
+				title="大会結果はまだ登録されていません。"
+				description="大会終了後、随時こちらに掲載いたします。"
+				actionLabel="スケジュールを見る"
+				actionHref="/schedule"
+			/>
 		) : (
-			yearGroups.map((group) => (
-				<section aria-labelledby={`year-${group.year}`}>
-					<h2 id={`year-${group.year}`} class="section-heading">
-						{group.year}年
-					</h2>
-					<div class="card-grid">
-						{group.items.map((item) => {
-							const action = resolveResultAction(item);
-							const isExternal = action.kind === "external_pdf";
-							const isUnavailable = action.kind === "unavailable";
-							return (
-								<article class="card">
-									<h3 class="card-title">{item.title}</h3>
-									{item.eventDate && <div class="card-meta">開催: {item.eventDate}</div>}
-									{item.summary && (
-										<p style="margin: 0; font-size: 0.9rem; color: var(--color-text-muted);">
-											{item.summary}
-										</p>
-									)}
-									<div class="card-actions">
-										<a
-											href={action.href}
-											target={isExternal ? "_blank" : undefined}
-											rel={isExternal ? "noopener noreferrer" : undefined}
-											class={`btn ${isUnavailable ? "btn-secondary" : "btn-primary"}`}
-										>
-											{action.label}
-										</a>
-									</div>
-								</article>
-							);
-						})}
+			<>
+				<section class="results-controls" aria-label="大会結果の絞り込み">
+					<div class="control-group">
+						<span class="control-label">種別</span>
+						<div class="filter-bar control-chips">
+							{categoryOptions.map((opt) => (
+								<button
+									type="button"
+									class={`chip ${opt.value === "all" ? "is-active" : ""}`}
+									aria-pressed={opt.value === "all" ? "true" : "false"}
+									data-result-cat={opt.value}
+								>
+									{opt.label}
+								</button>
+							))}
+						</div>
+					</div>
+					<div class="control-group">
+						<span class="control-label">年度</span>
+						<div class="filter-bar control-chips">
+							<button
+								type="button"
+								class="chip is-active"
+								aria-pressed="true"
+								data-result-year="all"
+							>
+								全年度
+							</button>
+							{availableYears.map((year) => (
+								<button
+									type="button"
+									class="chip tnum"
+									aria-pressed="false"
+									data-result-year={String(year)}
+								>
+									{year}年
+								</button>
+							))}
+						</div>
+					</div>
+					<div class="results-count" aria-live="polite">
+						表示中: <strong id="results-visible-count" class="tnum">{results.length}</strong> /{" "}
+						<span class="tnum">{results.length}</span> 件
 					</div>
 				</section>
-			))
+
+				<div id="results-groups">
+					{yearGroups.map((group) => (
+						<section
+							class="year-section"
+							aria-labelledby={`year-${group.year}`}
+							data-year-section={String(group.year)}
+						>
+							<h2 id={`year-${group.year}`} class="section-heading tnum">
+								{group.year}年
+							</h2>
+							<div class="card-grid">
+								{group.items.map((item) => {
+									const action = resolveResultAction(item);
+									const safeHref = sanitizeHref(action.href) ?? `/results/${item.slug}`;
+									const isExternal = action.kind === "external_pdf";
+									const isUnavailable = action.kind === "unavailable";
+									const category = classifyResultCategory(item.title);
+									const hasAwards = Boolean(item.awards && item.awards.trim().length > 0);
+									const summaryText =
+										isUnavailable
+											? "結果データは現在準備中です。公開までしばらくお待ちください。"
+											: item.summary;
+
+									return (
+										<article
+											class={`card ${isUnavailable ? "result-card--muted" : "card--interactive"}`}
+											data-result-card
+											data-year={String(item.year)}
+											data-category={category}
+										>
+											<div class="card-meta">
+												<span class="badge badge--brand">{getResultCategoryLabel(category)}</span>
+												{isUnavailable && <span class="badge badge--warning">準備中</span>}
+												{hasAwards && (
+													<span class="badge badge--accent">
+														<Icon name="trophy" size={12} />
+														<span>表彰あり</span>
+													</span>
+												)}
+												{item.pdfGroupCount && item.pdfGroupCount > 0 ? (
+													<span class="badge badge--neutral tnum">{item.pdfGroupCount}部門</span>
+												) : null}
+											</div>
+
+											<h3 class="card-title">{cleanDisplayTitle(item.title)}</h3>
+
+											{item.eventDate && (
+												<div class="card-meta">
+													<Icon name="calendar" size={14} />
+													<span>{item.eventDate}</span>
+												</div>
+											)}
+
+											{summaryText && <p class="card-desc">{summaryText}</p>}
+
+											<div class="card-actions">
+												<a
+													href={safeHref}
+													target={isExternal ? "_blank" : undefined}
+													rel={isExternal ? "noopener noreferrer" : undefined}
+													class={`btn ${isUnavailable ? "btn-muted" : isExternal ? "btn-primary" : "btn-secondary"}`}
+												>
+													<Icon name={isExternal ? "file-text" : isUnavailable ? "clock" : "trophy"} size={15} />
+													<span>{action.label}</span>
+													<Icon name={isExternal ? "external" : "arrow-right"} size={14} />
+												</a>
+											</div>
+										</article>
+									);
+								})}
+							</div>
+						</section>
+					))}
+				</div>
+
+				<div id="results-empty" hidden style="margin-top: 1.5rem;">
+					<EmptyState
+						icon="info"
+						title="条件に一致する大会結果がありません"
+						description="年度や種別の絞り込みを解除してご確認ください。"
+						actionLabel="絞り込みをリセット"
+						resetButtonId="results-reset-btn"
+					/>
+				</div>
+			</>
 		)
 	}
 </Base>
+
+<script>
+	const catBtns = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-result-cat]"));
+	const yearBtns = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-result-year]"));
+	const cards = Array.from(document.querySelectorAll<HTMLElement>("[data-result-card]"));
+	const sections = Array.from(document.querySelectorAll<HTMLElement>("[data-year-section]"));
+	const countEl = document.getElementById("results-visible-count");
+	const emptyEl = document.getElementById("results-empty");
+	const resetBtn = document.getElementById("results-reset-btn");
+
+	if (cards.length > 0) {
+		let activeCat = "all";
+		let activeYear = "all";
+
+		const applyFilters = () => {
+			catBtns.forEach((btn) => {
+				const selected = btn.dataset.resultCat === activeCat;
+				btn.classList.toggle("is-active", selected);
+				btn.setAttribute("aria-pressed", String(selected));
+			});
+			yearBtns.forEach((btn) => {
+				const selected = btn.dataset.resultYear === activeYear;
+				btn.classList.toggle("is-active", selected);
+				btn.setAttribute("aria-pressed", String(selected));
+			});
+
+			let visibleCount = 0;
+			cards.forEach((card) => {
+				const matchCat = activeCat === "all" || card.dataset.category === activeCat;
+				const matchYear = activeYear === "all" || card.dataset.year === activeYear;
+				const show = matchCat && matchYear;
+				card.hidden = !show;
+				if (show) visibleCount += 1;
+			});
+
+			sections.forEach((section) => {
+				const hasVisible = section.querySelector("[data-result-card]:not([hidden])") !== null;
+				section.hidden = !hasVisible;
+			});
+
+			if (countEl) countEl.textContent = String(visibleCount);
+			if (emptyEl) emptyEl.hidden = visibleCount > 0;
+		};
+
+		catBtns.forEach((btn) => {
+			btn.addEventListener("click", () => {
+				activeCat = btn.dataset.resultCat ?? "all";
+				applyFilters();
+			});
+		});
+
+		yearBtns.forEach((btn) => {
+			btn.addEventListener("click", () => {
+				activeYear = btn.dataset.resultYear ?? "all";
+				applyFilters();
+			});
+		});
+
+		resetBtn?.addEventListener("click", () => {
+			activeCat = "all";
+			activeYear = "all";
+			applyFilters();
+		});
+	}
+</script>
+
+<style>
+	.results-controls {
+		background: var(--color-surface);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-md);
+		padding: var(--space-4) var(--space-5);
+		margin-bottom: var(--space-8);
+		box-shadow: var(--shadow-xs);
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-3);
+	}
+
+	.control-group {
+		display: flex;
+		align-items: center;
+		gap: var(--space-3);
+		flex-wrap: wrap;
+	}
+
+	.control-label {
+		font-size: var(--text-xs);
+		font-weight: 700;
+		color: var(--color-text-muted);
+		min-width: 2.75rem;
+	}
+
+	.control-chips {
+		margin-bottom: 0;
+	}
+
+	.results-count {
+		font-size: var(--text-xs);
+		color: var(--color-text-muted);
+		padding-top: var(--space-2);
+		border-top: 1px solid var(--color-neutral-100);
+	}
+
+	.results-count strong {
+		color: var(--color-brand-800);
+		font-size: var(--text-sm);
+	}
+
+	.year-section {
+		margin-bottom: var(--space-10);
+	}
+
+	.year-section .section-heading {
+		margin-bottom: var(--space-5);
+	}
+
+	.year-section[hidden],
+	[data-result-card][hidden] {
+		display: none;
+	}
+
+	.result-card--muted {
+		background: var(--color-neutral-50);
+	}
+</style>

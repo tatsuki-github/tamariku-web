@@ -1,9 +1,76 @@
 ---
 import Base from "../layouts/Base.astro";
+import Icon from "../components/Icon.astro";
+
+const recoveryLinks = [
+	{ href: "/", label: "トップページ", icon: "running" as const },
+	{ href: "/events", label: "大会・申込", icon: "flag" as const },
+	{ href: "/results", label: "大会結果", icon: "trophy" as const },
+	{ href: "/schedule", label: "スケジュール", icon: "calendar" as const },
+];
 ---
 
-<Base title="Not Found">
-	<h1>Page not found</h1>
-	<p>The page you're looking for doesn't exist.</p>
-	<a href="/">Go home</a>
+<Base title="ページが見つかりません">
+	<section class="notfound-panel">
+		<div class="notfound-code tnum" aria-hidden="true">404</div>
+		<h1 class="notfound-title">お探しのページが見つかりませんでした</h1>
+		<p class="notfound-desc">
+			URLが変更されたか、削除された可能性があります。<br />
+			以下の主要ページから目的の情報をお探しください。
+		</p>
+		<div class="notfound-grid">
+			{recoveryLinks.map((item) => (
+				<a href={item.href} class="btn btn-secondary notfound-link">
+					<Icon name={item.icon} size={17} />
+					<span>{item.label}</span>
+				</a>
+			))}
+		</div>
+	</section>
 </Base>
+
+<style>
+	.notfound-panel {
+		background: var(--color-surface);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-lg);
+		padding: var(--space-12) var(--space-6);
+		text-align: center;
+		box-shadow: var(--shadow-sm);
+		max-width: 680px;
+		margin: var(--space-8) auto;
+	}
+
+	.notfound-code {
+		font-size: clamp(3.5rem, 10vw, 5.5rem);
+		font-weight: 800;
+		line-height: 1;
+		color: var(--color-accent-500);
+		letter-spacing: -0.04em;
+	}
+
+	.notfound-title {
+		margin: var(--space-4) 0 var(--space-3);
+		font-size: var(--text-xl);
+		font-weight: 800;
+		color: var(--color-brand-950);
+	}
+
+	.notfound-desc {
+		margin: 0 auto var(--space-8);
+		color: var(--color-text-muted);
+		font-size: var(--text-sm);
+		line-height: 1.8;
+		max-width: 48ch;
+	}
+
+	.notfound-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+		gap: var(--space-3);
+	}
+
+	.notfound-link {
+		width: 100%;
+	}
+</style>

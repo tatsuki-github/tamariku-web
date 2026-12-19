@@ -1,0 +1,69 @@
+---
+import Breadcrumb, { type BreadcrumbItem } from "./Breadcrumb.astro";
+
+interface Props {
+	title: string;
+	eyebrow?: string;
+	lead?: string;
+	breadcrumbs?: readonly BreadcrumbItem[];
+}
+
+const { title, eyebrow, lead, breadcrumbs } = Astro.props;
+---
+
+<header class="page-header">
+	{breadcrumbs && breadcrumbs.length > 0 && <Breadcrumb items={breadcrumbs} />}
+	{eyebrow && <span class="page-eyebrow">{eyebrow}</span>}
+	<h1 class="page-title">{title}</h1>
+	{lead && <p class="page-lead">{lead}</p>}
+	<slot />
+</header>
+
+<style>
+	.page-header {
+		margin-bottom: var(--space-8);
+		padding-bottom: var(--space-6);
+		border-bottom: 1px solid var(--color-border);
+		position: relative;
+	}
+
+	.page-header::after {
+		content: "";
+		position: absolute;
+		left: 0;
+		bottom: -1px;
+		width: 84px;
+		height: 3px;
+		border-radius: var(--radius-full);
+		background: linear-gradient(90deg, var(--color-accent-500), var(--color-brand-800));
+	}
+
+	.page-eyebrow {
+		display: inline-block;
+		font-family: var(--font-display);
+		font-size: var(--text-xs);
+		font-weight: 800;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: var(--color-accent-600);
+		margin-bottom: var(--space-2);
+	}
+
+	.page-title {
+		margin: 0;
+		font-size: var(--text-2xl);
+		font-weight: 800;
+		color: var(--color-brand-950);
+		line-height: 1.3;
+		letter-spacing: 0.01em;
+		overflow-wrap: anywhere;
+	}
+
+	.page-lead {
+		margin: var(--space-2) 0 0;
+		color: var(--color-text-muted);
+		font-size: var(--text-sm);
+		line-height: 1.75;
+		max-width: 82ch;
+	}
+</style>

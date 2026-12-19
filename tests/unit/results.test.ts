@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { groupByYearDesc, resolveResultAction } from "../../src/domain/results";
+import {
+	classifyResultCategory,
+	filterResults,
+	getResultCategoryLabel,
+	groupByYearDesc,
+	resolveResultAction,
+} from "../../src/domain/results";
 import type { ResultItem } from "../../src/domain/types";
 
 describe("results domain logic", () => {
@@ -39,7 +45,30 @@ describe("results domain logic", () => {
 		expect(action).toEqual({
 			kind: "detail_page",
 			href: "/results/kanakuri-2026",
-			label: "大会結果を見る",
+			label: "結果を見る",
 		});
+	});
+
+	it("classifies tournaments into marathon, ekiden, championship, or other", () => {
+		expect(classifyResultCategory("第49回玉名市民マラソン大会")).toBe("marathon");
+		expect(classifyResultCategory("第54回金栗駅伝大会")).toBe("ekiden");
+		expect(classifyResultCategory("第47回玉名陸上競技選手権大会")).toBe("championship");
+		expect(classifyResultCategory("特別記録会")).toBe("other");
+		expect(getResultCategoryLabel("ekiden")).toBe("駅伝");
+	});
+
+	it("filters results by year and category", () => {
+		const items: readonly ResultItem[] = [
+			{ slug: "m26", title: "第49回玉名市民マラソン大会", year: 2026 },
+			{ slug: "e26", title: "第54回金栗駅伝大会", year: 2026 },
+			{ slug: "c25", title: "第47回玉名陸上競技選手権大会", year: 2025 },
+		];
+		expect(filterResults(items, { year: 2026, category: "ekiden" }).map((i) => i.slug)).toEqual([
+			"e26",
+		]);
+		expect(filterResults(items, { year: "all", category: "marathon" }).map((i) => i.slug)).toEqual([
+			"m26",
+		]);
+		expect(filterResults(items, { year: "all", category: "all" })).toHaveLength(3);
 	});
 });

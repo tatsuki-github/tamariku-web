@@ -1,0 +1,76 @@
+---
+import Icon, { type IconName } from "./Icon.astro";
+
+interface Props {
+	title: string;
+	description?: string;
+	icon?: IconName;
+	actionLabel?: string;
+	actionHref?: string;
+	resetButtonId?: string;
+}
+
+const {
+	title,
+	description,
+	icon = "info",
+	actionLabel,
+	actionHref,
+	resetButtonId,
+} = Astro.props;
+---
+
+<div class="empty-state" role="status">
+	<span class="empty-icon" aria-hidden="true">
+		<Icon name={icon} size={24} />
+	</span>
+	<p class="empty-title">{title}</p>
+	{description && <p class="empty-desc">{description}</p>}
+	{(actionLabel && actionHref) && (
+		<a href={actionHref} class="btn btn-secondary">{actionLabel}</a>
+	)}
+	{(actionLabel && resetButtonId) && (
+		<button type="button" id={resetButtonId} class="btn btn-secondary">
+			{actionLabel}
+		</button>
+	)}
+</div>
+
+<style>
+	.empty-state {
+		background: var(--color-surface);
+		border: 1.5px dashed var(--color-neutral-300);
+		border-radius: var(--radius-md);
+		padding: var(--space-10) var(--space-6);
+		text-align: center;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: var(--space-3);
+	}
+
+	.empty-icon {
+		width: 52px;
+		height: 52px;
+		border-radius: var(--radius-full);
+		background: var(--color-brand-50);
+		color: var(--color-brand-800);
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+	}
+
+	.empty-title {
+		margin: 0;
+		font-weight: 700;
+		color: var(--color-text);
+		font-size: var(--text-base);
+	}
+
+	.empty-desc {
+		margin: 0;
+		font-size: var(--text-sm);
+		color: var(--color-text-muted);
+		max-width: 48ch;
+	}
+</style>
