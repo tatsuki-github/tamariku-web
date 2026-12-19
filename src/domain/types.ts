@@ -14,6 +14,8 @@ export interface EventItem {
 	readonly details?: string;
 	readonly entryFormUrl?: string;
 	readonly guidelinePdfUrl?: string;
+	readonly startDate?: string;
+	readonly entryDeadline?: string;
 }
 
 export interface ResultPdfItem {
@@ -80,6 +82,43 @@ export interface PracticeItem {
 	readonly deadline?: string;
 	readonly individualFormUrl?: string;
 	readonly groupSheetUrl?: string;
+	readonly startDate?: string;
+	readonly entryDeadline?: string;
+}
+
+export type EventStatusKind =
+	| "open"
+	| "closing_soon"
+	| "entry_closed"
+	| "scheduled"
+	| "ended"
+	| "unknown";
+
+export interface EventStatus {
+	readonly kind: EventStatusKind;
+	readonly label: string;
+	readonly tone: CategoryTone;
+	readonly daysUntilEvent?: number;
+	readonly daysUntilDeadline?: number;
+	readonly isEntryAvailable: boolean;
+}
+
+export interface SimpleDate {
+	readonly year: number;
+	readonly month: number;
+	readonly day: number;
+}
+
+export interface NextUpItem {
+	readonly kind: "event" | "practice" | "schedule";
+	readonly title: string;
+	readonly dateLabel: string;
+	readonly venue?: string;
+	readonly href: string;
+	readonly entryUrl?: string;
+	readonly date: SimpleDate;
+	readonly daysUntil: number;
+	readonly status: EventStatus;
 }
 
 export interface ScheduleItem {

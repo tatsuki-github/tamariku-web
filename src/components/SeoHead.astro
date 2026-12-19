@@ -1,0 +1,32 @@
+---
+import { buildOrganizationJsonLd, resolveAbsoluteUrl } from "../domain/seo";
+
+interface Props {
+	siteTitle: string;
+	image?: string | null;
+	jsonLd?: readonly Record<string, unknown>[];
+}
+
+const { siteTitle, image, jsonLd = [] } = Astro.props;
+const origin = Astro.url.origin;
+const ogImageUrl = resolveAbsoluteUrl(image || "/og-default.jpg", origin);
+
+const orgJsonLd = buildOrganizationJsonLd({
+	name: siteTitle,
+	url: origin,
+	email: "tamana.rikujou@gmail.com",
+	sameAs: ["https://www.instagram.com/tama_ri.ku/"],
+	logoUrl: resolveAbsoluteUrl("/apple-touch-icon.png", origin),
+});
+
+const allSchemas = [orgJsonLd, ...jsonLd];
+---
+
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:locale" content="ja_JP" />
+{allSchemas.map((schema) => (
+	<script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />
+))}

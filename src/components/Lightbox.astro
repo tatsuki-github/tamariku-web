@@ -49,10 +49,22 @@ import Icon from "./Icon.astro";
 				<span id="lightbox-caption" class="lightbox-caption"></span>
 				<span class="lightbox-hint">← → キーで切替 / Esc で閉じる</span>
 			</div>
-			<a id="lightbox-download" href="" download class="btn btn-accent lightbox-dl">
-				<Icon name="download" size={16} />
-				<span>画像を保存</span>
-			</a>
+			<div class="lightbox-footer-actions">
+				<button
+					type="button"
+					id="lightbox-share"
+					class="btn lightbox-share-btn"
+					aria-label="この写真のリンクを共有"
+				>
+					<Icon name="share" size={16} />
+					<span id="lightbox-share-text">共有</span>
+				</button>
+				<a id="lightbox-download" href="" download class="btn btn-accent lightbox-dl">
+					<Icon name="download" size={16} />
+					<span>画像を保存</span>
+				</a>
+			</div>
+			<span class="sr-only" id="lightbox-share-status" aria-live="polite"></span>
 		</footer>
 	</div>
 </dialog>
@@ -71,6 +83,9 @@ import Icon from "./Icon.astro";
 	const counterEl = document.getElementById("lightbox-counter");
 	const captionEl = document.getElementById("lightbox-caption");
 	const downloadEl = document.getElementById("lightbox-download") as HTMLAnchorElement | null;
+	const shareBtn = document.getElementById("lightbox-share") as HTMLButtonElement | null;
+	const shareText = document.getElementById("lightbox-share-text");
+	const shareStatus = document.getElementById("lightbox-share-status");
 	const closeBtn = document.getElementById("lightbox-close");
 	const prevBtn = document.getElementById("lightbox-prev") as HTMLButtonElement | null;
 	const nextBtn = document.getElementById("lightbox-next") as HTMLButtonElement | null;
@@ -84,8 +99,33 @@ import Icon from "./Icon.astro";
 			trigger,
 		}));
 
+		const parseHash = (hash: string): number | null => {
+			const match = hash.trim().match(/^#photo-(\d+)$/);
+			if (!match || !match[1]) return null;
+			const num = Number.parseInt(match[1], 10);
+			if (Number.isNaN(num) || num < 1 || num > photos.length) return null;
+			return num - 1;
+		};
+
 		let currentIndex = 0;
 		let lastTrigger: HTMLElement | null = null;
+		const preloaded = new Set<string>();
+
+		const preloadNeighbor = (idx: number) => {
+			if (photos.length <= 1) return;
+			const safeIdx = ((idx % photos.length) + photos.length) % photos.length;
+			const src = photos[safeIdx]?.src;
+			if (!src || preloaded.has(src)) return;
+			preloaded.add(src);
+			const img = new Image();
+			img.src = src;
+		};
+
+		const syncHash = (index: number | null) => {
+			const url = new URL(window.location.href);
+			url.hash = index === null ? "" : `photo-${index + 1}`;
+			window.history.replaceState(null, "", url.toString());
+		};
 
 		const renderSlide = (index: number) => {
 			if (photos.length === 0) return;
@@ -110,6 +150,11 @@ import Icon from "./Icon.astro";
 			downloadEl.href = item.src;
 			const fileName = item.src.split("/").pop() || `photo-${currentIndex + 1}.jpg`;
 			downloadEl.setAttribute("download", fileName);
+			syncHash(currentIndex);
+
+			// Preload adjacent original images for instant arrow/swipe navigation
+			preloadNeighbor(currentIndex + 1);
+			preloadNeighbor(currentIndex - 1);
 		};
 
 		imgEl.addEventListener("load", () => {
@@ -123,7 +168,7 @@ import Icon from "./Icon.astro";
 			if (captionEl) captionEl.textContent = "画像の読み込みに失敗しました";
 		});
 
-		const openAt = (index: number, trigger: HTMLElement) => {
+		const openAt = (index: number, trigger: HTMLElement | null) => {
 			lastTrigger = trigger;
 			renderSlide(index);
 			document.body.classList.add("is-scroll-locked");
@@ -141,6 +186,43 @@ import Icon from "./Icon.astro";
 		nextBtn?.addEventListener("click", () => renderSlide(currentIndex + 1));
 		closeBtn?.addEventListener("click", () => dialog.close());
 
+		let shareTimer: number | undefined;
+		shareBtn?.addEventListener("click", async () => {
+			const shareUrl = `${window.location.origin}${window.location.pathname}#photo-${currentIndex + 1}`;
+			const shareTitle = photos[currentIndex]?.alt || document.title;
+
+			if (navigator.share) {
+				try {
+					await navigator.share({ title: shareTitle, url: shareUrl });
+					return;
+				} catch {
+					// User cancelled or share failed; fall through only if unsupported
+					return;
+				}
+			}
+
+			let copied = false;
+			if (navigator.clipboard?.writeText) {
+				try {
+					await navigator.clipboard.writeText(shareUrl);
+					copied = true;
+				} catch {
+					copied = false;
+				}
+			}
+			if (shareText) shareText.textContent = copied ? "リンクをコピー!" : "コピー失敗";
+			if (shareStatus) {
+				shareStatus.textContent = copied
+					? "この写真のリンクをクリップボードにコピーしました"
+					: "リンクのコピーに失敗しました";
+			}
+			if (shareTimer) window.clearTimeout(shareTimer);
+			shareTimer = window.setTimeout(() => {
+				if (shareText) shareText.textContent = "共有";
+				if (shareStatus) shareStatus.textContent = "";
+			}, 2200);
+		});
+
 		dialog.addEventListener("click", (event) => {
 			if (event.target === dialog || event.target === stage) {
 				dialog.close();
@@ -149,6 +231,7 @@ import Icon from "./Icon.astro";
 
 		dialog.addEventListener("close", () => {
 			document.body.classList.remove("is-scroll-locked");
+			syncHash(null);
 			if (lastTrigger) {
 				lastTrigger.focus();
 				lastTrigger = null;
@@ -183,6 +266,12 @@ import Icon from "./Icon.astro";
 			},
 			{ passive: true },
 		);
+
+		// Open directly when visited via #photo-N share URL
+		const initialIdx = parseHash(window.location.hash);
+		if (initialIdx !== null) {
+			openAt(initialIdx, photos[initialIdx]?.trigger ?? null);
+		}
 	}
 </script>
 
@@ -369,6 +458,26 @@ import Icon from "./Icon.astro";
 		color: var(--color-neutral-400);
 	}
 
+	.lightbox-footer-actions {
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
+		flex-wrap: wrap;
+	}
+
+	.lightbox-share-btn {
+		border-radius: var(--radius-full);
+		background: rgba(255, 255, 255, 0.14);
+		border-color: rgba(255, 255, 255, 0.28);
+		color: var(--color-white);
+		padding-inline: var(--space-4);
+	}
+
+	.lightbox-share-btn:hover {
+		background: rgba(255, 255, 255, 0.24);
+		color: var(--color-white);
+	}
+
 	.lightbox-dl {
 		border-radius: var(--radius-full);
 		padding-inline: var(--space-5);
@@ -397,8 +506,13 @@ import Icon from "./Icon.astro";
 			height: 42px;
 		}
 
-		.lightbox-dl {
+		.lightbox-footer-actions {
 			width: 100%;
+		}
+
+		.lightbox-share-btn,
+		.lightbox-dl {
+			flex: 1 1 0;
 		}
 	}
 </style>

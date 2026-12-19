@@ -53,10 +53,10 @@
 	--color-navy-hover: var(--color-brand-700);
 	--color-navy-soft: var(--color-brand-100);
 
-	/* Typography */
-	--font-sans: "Noto Sans JP", -apple-system, BlinkMacSystemFont, "Hiragino Sans",
+	/* Typography (Astro Fonts API binds --font-sans / --font-display; keep system fallbacks) */
+	--font-body: var(--font-sans), -apple-system, BlinkMacSystemFont, "Hiragino Sans",
 		"Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
-	--font-display: "Plus Jakarta Sans", "Noto Sans JP", -apple-system, BlinkMacSystemFont,
+	--font-heading-num: var(--font-display), var(--font-sans), -apple-system, BlinkMacSystemFont,
 		sans-serif;
 
 	--text-xs: 0.75rem;
@@ -118,7 +118,7 @@ body {
 	padding: 0;
 	background: var(--color-bg);
 	color: var(--color-text);
-	font-family: var(--font-sans);
+	font-family: var(--font-body);
 	font-size: var(--text-base);
 	line-height: 1.7;
 	-webkit-font-smoothing: antialiased;
@@ -354,7 +354,7 @@ a:hover {
 	min-height: 44px;
 	padding: 0.625rem 1.25rem;
 	border-radius: var(--radius-sm);
-	font-family: var(--font-sans);
+	font-family: var(--font-body);
 	font-size: var(--text-sm);
 	font-weight: 700;
 	line-height: 1.2;
@@ -518,7 +518,7 @@ a:hover {
 	border: 1.5px solid var(--color-border);
 	background: var(--color-surface);
 	color: var(--color-text-body);
-	font-family: var(--font-sans);
+	font-family: var(--font-body);
 	font-size: var(--text-sm);
 	font-weight: 700;
 	cursor: pointer;
@@ -666,7 +666,7 @@ a:hover {
 
 /* Tabular numbers utility */
 .tnum {
-	font-family: var(--font-display);
+	font-family: var(--font-heading-num);
 	font-variant-numeric: tabular-nums;
 }
 
@@ -692,7 +692,48 @@ a:hover {
 	}
 }
 
+/* Cross-document View Transitions (progressive enhancement) */
+@view-transition {
+	navigation: auto;
+}
+
+.site-header {
+	view-transition-name: site-header;
+}
+
+@keyframes vt-fade-in {
+	from {
+		opacity: 0;
+		transform: translateY(6px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+@keyframes vt-fade-out {
+	from {
+		opacity: 1;
+	}
+	to {
+		opacity: 0;
+	}
+}
+
+::view-transition-old(root) {
+	animation: vt-fade-out 140ms var(--ease-out) both;
+}
+
+::view-transition-new(root) {
+	animation: vt-fade-in 220ms var(--ease-out) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
+	@view-transition {
+		navigation: none;
+	}
+
 	*,
 	*::before,
 	*::after {

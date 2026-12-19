@@ -31,6 +31,16 @@ export async function fetchNewsList(cache?: CacheLike): Promise<readonly NewsIte
 	}));
 }
 
+function readOptionalString(data: object, key: string): string | undefined {
+	if (key in data) {
+		const value = (data as Record<string, unknown>)[key];
+		if (typeof value === "string" && value.trim().length > 0) {
+			return value;
+		}
+	}
+	return undefined;
+}
+
 export async function fetchEventsList(cache?: CacheLike): Promise<readonly (EventItem & { content?: unknown })[]> {
 	const result = await getEmDashCollection("events", { limit: 50 });
 	registerCacheHint(cache, result.cacheHint);
@@ -42,6 +52,8 @@ export async function fetchEventsList(cache?: CacheLike): Promise<readonly (Even
 		details: entry.data.details ? String(entry.data.details) : undefined,
 		entryFormUrl: entry.data.entry_form_url ? String(entry.data.entry_form_url) : undefined,
 		guidelinePdfUrl: entry.data.guideline_pdf_url ? String(entry.data.guideline_pdf_url) : undefined,
+		startDate: readOptionalString(entry.data, "start_date"),
+		entryDeadline: readOptionalString(entry.data, "entry_deadline"),
 		content: entry.data.content,
 	}));
 }
@@ -116,6 +128,8 @@ export async function fetchPracticesList(cache?: CacheLike): Promise<
 			? String(entry.data.individual_form_url)
 			: undefined,
 		groupSheetUrl: entry.data.group_sheet_url ? String(entry.data.group_sheet_url) : undefined,
+		startDate: readOptionalString(entry.data, "start_date"),
+		entryDeadline: readOptionalString(entry.data, "entry_deadline"),
 		content: entry.data.content,
 	}));
 }

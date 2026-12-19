@@ -1,0 +1,263 @@
+---
+import StatusBadge from "./StatusBadge.astro";
+import EventActions from "./EventActions.astro";
+import Icon from "./Icon.astro";
+import type { NextUpItem } from "../domain/types";
+
+interface Props {
+	item: NextUpItem | null;
+}
+
+const { item } = Astro.props;
+
+const countdownLabel =
+	item === null
+		? ""
+		: item.daysUntil === 0
+			? "本日開催"
+			: item.daysUntil === 1
+				? "明日開催"
+				: `あと ${item.daysUntil} 日`;
+
+const kindLabelMap: Record<NextUpItem["kind"], string> = {
+	event: "大会・選考会",
+	practice: "練習会",
+	schedule: "年間予定",
+};
+---
+
+{
+	item ? (
+		<section class="nextup-card" aria-label="次の予定">
+			<div class="nextup-countdown">
+				<span class="nextup-eyebrow">NEXT UP</span>
+				<div class="nextup-days tnum">
+					{item.daysUntil === 0 ? (
+						<span class="nextup-today">TODAY</span>
+					) : (
+						<>
+							<span class="nextup-prefix">あと</span>
+							<span class="nextup-num">{item.daysUntil}</span>
+							<span class="nextup-unit">日</span>
+						</>
+					)}
+				</div>
+				<span class="nextup-date-short tnum">
+					{item.date.month}/{item.date.day}
+				</span>
+				<span class="sr-only">{countdownLabel}</span>
+			</div>
+
+			<div class="nextup-body">
+				<div class="nextup-badges">
+					<StatusBadge status={item.status} />
+					<span class="badge badge--neutral">{kindLabelMap[item.kind]}</span>
+				</div>
+				<h2 class="nextup-title">{item.title}</h2>
+				<div class="nextup-meta">
+					<span>
+						<Icon name="calendar" size={14} />
+						{item.dateLabel}
+					</span>
+					{item.venue && (
+						<span>
+							<Icon name="map-pin" size={14} />
+							{item.venue}
+						</span>
+					)}
+				</div>
+				<EventActions title={item.title} date={item.date} venue={item.venue} />
+			</div>
+
+			<div class="nextup-actions">
+				{item.entryUrl ? (
+					<a
+						href={item.entryUrl}
+						target="_blank"
+						rel="noopener noreferrer"
+						class="btn btn-accent"
+					>
+						<span>申し込む</span>
+						<Icon name="external" size={15} />
+					</a>
+				) : null}
+				<a href={item.href} class="btn btn-secondary">
+					<span>詳細を見る</span>
+					<Icon name="arrow-right" size={15} />
+				</a>
+			</div>
+		</section>
+	) : (
+		<section class="nextup-card nextup-card--empty" aria-label="次の予定">
+			<div class="nextup-body">
+				<span class="section-eyebrow">NEXT UP</span>
+				<h2 class="nextup-title">次回の予定は準備中です</h2>
+				<p class="card-desc">最新の大会・練習会情報は年間スケジュールおよび Instagram で随時お知らせします。</p>
+			</div>
+			<div class="nextup-actions">
+				<a href="/schedule" class="btn btn-primary">
+					<span>年間スケジュールを見る</span>
+					<Icon name="arrow-right" size={15} />
+				</a>
+			</div>
+		</section>
+	)
+}
+
+<style>
+	.nextup-card {
+		background: var(--color-surface);
+		border: 1px solid var(--color-border);
+		border-left: 5px solid var(--color-accent-500);
+		border-radius: var(--radius-lg);
+		padding: var(--space-5) var(--space-6);
+		box-shadow: var(--shadow-md);
+		display: grid;
+		grid-template-columns: 118px 1fr auto;
+		align-items: center;
+		gap: var(--space-6);
+		margin-top: var(--space-8);
+	}
+
+	.nextup-card--empty {
+		grid-template-columns: 1fr auto;
+		border-left-color: var(--color-brand-800);
+	}
+
+	.nextup-countdown {
+		background: linear-gradient(155deg, var(--color-brand-950) 0%, var(--color-brand-800) 100%);
+		color: var(--color-white);
+		border-radius: var(--radius-md);
+		padding: var(--space-3) var(--space-2);
+		text-align: center;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 0.1rem;
+	}
+
+	.nextup-eyebrow {
+		font-family: var(--font-display);
+		font-size: 0.62rem;
+		font-weight: 800;
+		letter-spacing: 0.14em;
+		color: #ffb09c;
+	}
+
+	.nextup-days {
+		display: flex;
+		align-items: baseline;
+		justify-content: center;
+		gap: 0.15rem;
+		line-height: 1.05;
+	}
+
+	.nextup-prefix,
+	.nextup-unit {
+		font-size: 0.72rem;
+		font-weight: 700;
+		color: var(--color-neutral-200);
+	}
+
+	.nextup-num {
+		font-size: 2rem;
+		font-weight: 800;
+		color: var(--color-white);
+	}
+
+	.nextup-today {
+		font-size: 1.15rem;
+		font-weight: 800;
+		color: #ff9c82;
+		padding-block: 0.35rem;
+	}
+
+	.nextup-date-short {
+		font-size: 0.72rem;
+		font-weight: 700;
+		color: var(--color-neutral-300);
+		margin-top: 0.15rem;
+	}
+
+	.nextup-body {
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-2);
+	}
+
+	.nextup-badges {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2);
+	}
+
+	.nextup-title {
+		margin: 0;
+		font-size: var(--text-lg);
+		font-weight: 800;
+		color: var(--color-brand-950);
+		line-height: 1.35;
+	}
+
+	.nextup-meta {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-1) var(--space-4);
+		font-size: var(--text-xs);
+		color: var(--color-text-muted);
+	}
+
+	.nextup-meta span {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.3rem;
+	}
+
+	.nextup-meta :global(svg) {
+		color: var(--color-brand-700);
+		flex-shrink: 0;
+	}
+
+	.nextup-actions {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-2);
+		flex-shrink: 0;
+	}
+
+	@media (max-width: 900px) {
+		.nextup-card {
+			grid-template-columns: 100px 1fr;
+			gap: var(--space-4);
+		}
+
+		.nextup-actions {
+			grid-column: 1 / -1;
+			flex-direction: row;
+			flex-wrap: wrap;
+		}
+
+		.nextup-actions .btn {
+			flex: 1 1 160px;
+		}
+	}
+
+	@media (max-width: 560px) {
+		.nextup-card {
+			grid-template-columns: 1fr;
+			padding: var(--space-5);
+		}
+
+		.nextup-countdown {
+			flex-direction: row;
+			justify-content: space-between;
+			padding: var(--space-3) var(--space-4);
+		}
+
+		.nextup-num {
+			font-size: 1.5rem;
+		}
+	}
+</style>

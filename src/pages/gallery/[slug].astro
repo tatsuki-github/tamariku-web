@@ -8,6 +8,7 @@ import Icon from "../../components/Icon.astro";
 import { fetchGalleryDetail } from "../../data/cms";
 import { cleanDisplayTitle } from "../../domain/format";
 import { parseGallerySections } from "../../domain/results";
+import { getGalleryThumbSrc } from "../../domain/share";
 
 const { slug } = Astro.params;
 if (!slug) {
@@ -23,6 +24,7 @@ const title = cleanDisplayTitle(String(entry.data.title ?? "ギャラリー"));
 const coverImage = entry.data.cover_image as
 	| { id: string; src?: string; alt?: string }
 	| undefined;
+const ogThumb = entry.data.cover_src ? String(entry.data.cover_src) : coverImage?.src;
 const sections = parseGallerySections(entry.data.sections);
 const totalPhotos = sections.reduce((sum, s) => sum + s.photos.length, 0);
 const dateText = entry.data.event_date ? String(entry.data.event_date) : `${entry.data.year}年`;
@@ -35,13 +37,14 @@ const countText = entry.data.photo_count_label
 
 <Base
 	title={title}
+	image={ogThumb ?? undefined}
 	description={entry.data.notes ? String(entry.data.notes) : `${title}の写真ギャラリー`}
 	content={{ collection: "galleries", id: String(entry.data.id), slug: entry.id }}
 >
 	<PageHeader
 		eyebrow={`${entry.data.year} GALLERY`}
 		title={title}
-		lead={`${dateText}${countText ? ` ／ ${countText}` : ""} — 写真をクリックすると拡大表示・保存できます`}
+		lead={`${dateText}${countText ? ` ／ ${countText}` : ""} — 写真をクリックすると拡大表示・共有・保存できます`}
 		breadcrumbs={[
 			{ label: "ホーム", href: "/" },
 			{ label: "ギャラリー", href: "/gallery" },
@@ -95,25 +98,43 @@ const countText = entry.data.photo_count_label
 					<span class="badge badge--neutral tnum">{section.photos.length}枚</span>
 				</div>
 				<div class="photo-grid">
-					{section.photos.map((photo, photoIdx) => (
-						<button
-							type="button"
-							class="photo-card"
-							data-lightbox-src={photo.src}
-							data-lightbox-alt={photo.alt || `${title} 写真 ${photoIdx + 1}`}
-							aria-label={`${photo.alt || `${title} 写真 ${photoIdx + 1}`} を拡大表示`}
-						>
-							<img
-								src={photo.src}
-								alt={photo.alt || `${title} 写真 ${photoIdx + 1}`}
-								loading={idx === 0 && photoIdx < 8 ? "eager" : "lazy"}
-								decoding="async"
-							/>
-							<span class="photo-hover-hint" aria-hidden="true">
-								<Icon name="camera" size={16} />
-							</span>
-						</button>
-					))}
+					{section.photos.map((photo, photoIdx) => {
+						const thumb = getGalleryThumbSrc(photo.src);
+						const alt = photo.alt || `${title} 写真 ${photoIdx + 1}`;
+						return (
+							<button
+								type="button"
+								class="photo-card"
+								data-lightbox-src={photo.src}
+								data-lightbox-alt={alt}
+								aria-label={`${alt} を拡大表示`}
+							>
+								{thumb ? (
+									<picture>
+										<source srcset={thumb.webp} type="image/webp" />
+										<img
+											src={thumb.jpg}
+											alt={alt}
+											width="480"
+											height="360"
+											loading={idx === 0 && photoIdx < 8 ? "eager" : "lazy"}
+											decoding="async"
+										/>
+									</picture>
+								) : (
+									<img
+										src={photo.src}
+										alt={alt}
+										loading={idx === 0 && photoIdx < 8 ? "eager" : "lazy"}
+										decoding="async"
+									/>
+								)}
+								<span class="photo-hover-hint" aria-hidden="true">
+									<Icon name="camera" size={16} />
+								</span>
+							</button>
+						);
+					})}
 				</div>
 			</section>
 		))
@@ -131,7 +152,7 @@ const countText = entry.data.photo_count_label
 			<span>ギャラリー一覧へ戻る</span>
 		</a>
 		<span class="back-tip">
-			※写真は拡大画面の「画像を保存」ボタンから保存できます
+			※拡大画面の「共有」で1枚ごとのURLを送れます
 		</span>
 	</div>
 
@@ -204,15 +225,19 @@ const countText = entry.data.photo_count_label
 		border-color: var(--color-brand-600);
 	}
 
-	.photo-card img {
+	.photo-card :global(picture),
+	.photo-card :global(img) {
 		width: 100%;
 		height: 100%;
 		object-fit: cover;
 		display: block;
+	}
+
+	.photo-card :global(img) {
 		transition: transform 0.35s var(--ease-out);
 	}
 
-	.photo-card:hover img {
+	.photo-card:hover :global(img) {
 		transform: scale(1.04);
 	}
 

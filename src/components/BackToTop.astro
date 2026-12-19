@@ -1,0 +1,84 @@
+---
+---
+
+<button
+	type="button"
+	id="back-to-top"
+	class="back-to-top"
+	aria-label="ページの先頭へ戻る"
+	hidden
+>
+	<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+		<path d="m18 15-6-6-6 6" />
+	</svg>
+</button>
+
+<script>
+	const btn = document.getElementById("back-to-top") as HTMLButtonElement | null;
+	if (btn) {
+		let ticking = false;
+		const updateVisibility = () => {
+			btn.hidden = window.scrollY < 480;
+			ticking = false;
+		};
+
+		window.addEventListener(
+			"scroll",
+			() => {
+				if (!ticking) {
+					ticking = true;
+					window.requestAnimationFrame(updateVisibility);
+				}
+			},
+			{ passive: true },
+		);
+
+		btn.addEventListener("click", () => {
+			const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+			window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+		});
+
+		updateVisibility();
+	}
+</script>
+
+<style>
+	.back-to-top {
+		position: fixed;
+		right: var(--space-5);
+		bottom: var(--space-5);
+		z-index: 35;
+		width: 48px;
+		height: 48px;
+		border-radius: var(--radius-full);
+		border: 1px solid rgba(255, 255, 255, 0.2);
+		background: var(--color-brand-900);
+		color: var(--color-white);
+		box-shadow: var(--shadow-lg);
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		cursor: pointer;
+		transition:
+			background-color var(--duration-fast) var(--ease-out),
+			transform var(--duration-fast) var(--ease-out);
+	}
+
+	.back-to-top[hidden] {
+		display: none;
+	}
+
+	.back-to-top:hover {
+		background: var(--color-accent-600);
+		transform: translateY(-2px);
+	}
+
+	@media (max-width: 767px) {
+		.back-to-top {
+			right: var(--space-4);
+			bottom: var(--space-4);
+			width: 44px;
+			height: 44px;
+		}
+	}
+</style>

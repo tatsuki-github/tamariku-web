@@ -2,14 +2,20 @@
 import { PortableText } from "emdash/ui";
 import Base from "../../layouts/Base.astro";
 import PageHeader from "../../components/PageHeader.astro";
+import StatusBadge from "../../components/StatusBadge.astro";
+import EventActions from "../../components/EventActions.astro";
 import EmptyState from "../../components/EmptyState.astro";
 import CopyButton from "../../components/CopyButton.astro";
 import Icon from "../../components/Icon.astro";
 import { fetchPracticesList } from "../../data/cms";
+import { parseFlexibleDate, toJstToday } from "../../domain/dates";
+import { computeEventStatus } from "../../domain/eventStatus";
 import { cleanDisplayTitle, sanitizeHref } from "../../domain/format";
 
+const today = toJstToday();
 const practices = await fetchPracticesList(Astro.cache);
 const contactEmail = "tamana.rikujou@gmail.com";
+const instagramUrl = "https://www.instagram.com/tama_ri.ku/";
 ---
 
 <Base
@@ -38,13 +44,41 @@ const contactEmail = "tamana.rikujou@gmail.com";
 					const title = cleanDisplayTitle(practice.title);
 					const individualHref = sanitizeHref(practice.individualFormUrl);
 					const groupHref = sanitizeHref(practice.groupSheetUrl);
+					const parsedDate =
+						parseFlexibleDate(practice.startDate) ?? parseFlexibleDate(practice.scheduleText);
+					const status = computeEventStatus(
+						{
+							eventDateText: practice.scheduleText,
+							deadlineText: practice.deadline,
+							startDate: practice.startDate,
+							entryDeadline: practice.entryDeadline,
+							hasEntryForm: Boolean(individualHref),
+						},
+						today,
+					);
+					const isClosed = status.kind === "ended" || status.kind === "entry_closed";
+
 					return (
-						<article class="practice-wrapper">
-							<div class="card practice-overview">
+						<article class={`practice-wrapper ${isClosed ? "practice-wrapper--closed" : ""}`}>
+							<div class={`card practice-overview ${isClosed ? "practice-overview--closed" : ""}`}>
 								<div class="card-meta">
+									{status.kind !== "unknown" && <StatusBadge status={status} />}
 									<span class="badge badge--success">練習会・交流イベント</span>
 								</div>
 								<h2 class="practice-title">{title}</h2>
+
+								{isClosed && (
+									<div class="notice-box notice-box--info closed-banner" role="note">
+										<Icon name="info" size={18} />
+										<div>
+											{status.kind === "ended"
+												? "この練習会は終了しました。"
+												: "この練習会の申込受付は終了しました。"}
+											次回の開催案内は <a href={instagramUrl} target="_blank" rel="noopener noreferrer">公式 Instagram (@tama_ri.ku)</a> および新着情報でお知らせします。
+										</div>
+									</div>
+								)}
+
 								{practice.description && (
 									<p class="practice-desc">{practice.description}</p>
 								)}
@@ -65,12 +99,19 @@ const contactEmail = "tamana.rikujou@gmail.com";
 										</div>
 									)}
 									{practice.deadline && (
-										<div class="meta-tile meta-tile--accent">
+										<div class={`meta-tile ${isClosed ? "" : "meta-tile--accent"}`}>
 											<dt><Icon name="clock" size={15} /><span>申込締切</span></dt>
 											<dd>{practice.deadline}</dd>
 										</div>
 									)}
 								</dl>
+
+								<EventActions
+									title={title}
+									date={parsedDate}
+									venue={practice.venue}
+									showCalendar={!isClosed}
+								/>
 
 								{practice.content &&
 									Array.isArray(practice.content) &&
@@ -100,15 +141,21 @@ const contactEmail = "tamana.rikujou@gmail.com";
 									<p class="entry-note">※確認・返信までお時間をいただく場合があります。</p>
 									{individualHref && (
 										<div class="card-actions">
-											<a
-												href={individualHref}
-												target="_blank"
-												rel="noopener noreferrer"
-												class="btn btn-accent entry-cta"
-											>
-												<span>個人用フォームを開く</span>
-												<Icon name="external" size={15} />
-											</a>
+											{isClosed ? (
+												<span class="btn btn-muted entry-cta" aria-disabled="true">
+													{status.kind === "ended" ? "開催終了（受付停止）" : "申込受付は終了しました"}
+												</span>
+											) : (
+												<a
+													href={individualHref}
+													target="_blank"
+													rel="noopener noreferrer"
+													class="btn btn-accent entry-cta"
+												>
+													<span>個人用フォームを開く</span>
+													<Icon name="external" size={15} />
+												</a>
+											)}
 										</div>
 									)}
 								</section>
@@ -133,16 +180,29 @@ const contactEmail = "tamana.rikujou@gmail.com";
 									</div>
 									{groupHref && (
 										<div class="card-actions">
-											<a
-												href={groupHref}
-												target="_blank"
-												rel="noopener noreferrer"
-												class="btn btn-primary entry-cta"
-											>
-												<Icon name="file-text" size={15} />
-												<span>団体用シートを開く</span>
-												<Icon name="external" size={14} />
-											</a>
+											{isClosed ? (
+												<a
+													href={groupHref}
+													target="_blank"
+													rel="noopener noreferrer"
+													class="btn btn-outline entry-cta"
+												>
+													<Icon name="file-text" size={15} />
+													<span>団体用シート（参考閲覧）</span>
+													<Icon name="external" size={14} />
+												</a>
+											) : (
+												<a
+													href={groupHref}
+													target="_blank"
+													rel="noopener noreferrer"
+													class="btn btn-primary entry-cta"
+												>
+													<Icon name="file-text" size={15} />
+													<span>団体用シートを開く</span>
+													<Icon name="external" size={14} />
+												</a>
+											)}
 										</div>
 									)}
 								</section>
@@ -171,6 +231,14 @@ const contactEmail = "tamana.rikujou@gmail.com";
 	.practice-overview {
 		border-top: 3px solid var(--color-success-fg);
 		gap: var(--space-4);
+	}
+
+	.practice-overview--closed {
+		border-top-color: var(--color-neutral-400);
+	}
+
+	.closed-banner {
+		margin-bottom: 0;
 	}
 
 	.practice-title {

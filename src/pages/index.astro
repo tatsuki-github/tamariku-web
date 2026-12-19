@@ -1,14 +1,21 @@
 ---
 import Base from "../layouts/Base.astro";
 import HeroShowcase, { type HeroSlide } from "../components/HeroShowcase.astro";
+import NextUpCard from "../components/NextUpCard.astro";
+import StatusBadge from "../components/StatusBadge.astro";
+import EventActions from "../components/EventActions.astro";
 import Icon from "../components/Icon.astro";
 import EmptyState from "../components/EmptyState.astro";
 import {
 	fetchEventsList,
 	fetchGalleriesList,
 	fetchNewsList,
+	fetchPracticesList,
 	fetchResultsList,
+	fetchSchedulesList,
 } from "../data/cms";
+import { isWithinRecentDays, parseFlexibleDate, toJstToday } from "../domain/dates";
+import { computeEventStatus, findNextUpItem } from "../domain/eventStatus";
 import {
 	cleanDisplayTitle,
 	isExternalHref,
@@ -25,17 +32,42 @@ import {
 	getResultCategoryLabel,
 	resolveResultAction,
 } from "../domain/results";
+import { getGalleryThumbSrc } from "../domain/share";
 
-const [allNews, allEvents, allResults, allGalleries] = await Promise.all([
-	fetchNewsList(Astro.cache),
-	fetchEventsList(Astro.cache),
-	fetchResultsList(Astro.cache),
-	fetchGalleriesList(Astro.cache),
-]);
+const today = toJstToday();
+
+const [allNews, allEvents, allPractices, allSchedules, allResults, allGalleries] =
+	await Promise.all([
+		fetchNewsList(Astro.cache),
+		fetchEventsList(Astro.cache),
+		fetchPracticesList(Astro.cache),
+		fetchSchedulesList(Astro.cache),
+		fetchResultsList(Astro.cache),
+		fetchGalleriesList(Astro.cache),
+	]);
+
+const nextUp = findNextUpItem(allEvents, allPractices, allSchedules, today);
 
 const latestNews = getLatestNews(allNews, 10);
 const newsCategories = getNewsCategories(latestNews);
-const featuredEvents = allEvents.slice(0, 2);
+
+const featuredEvents = allEvents
+	.map((event) => {
+		const status = computeEventStatus(
+			{
+				eventDateText: event.eventDate,
+				startDate: event.startDate,
+				entryDeadline: event.entryDeadline,
+				hasEntryForm: Boolean(sanitizeHref(event.entryFormUrl)),
+			},
+			today,
+		);
+		const parsedDate = parseFlexibleDate(event.startDate) ?? parseFlexibleDate(event.eventDate);
+		return { event, status, parsedDate };
+	})
+	.filter((entry) => entry.status.kind !== "ended")
+	.slice(0, 2);
+
 const latestResults = [...allResults]
 	.sort((a, b) => b.year - a.year)
 	.slice(0, 3);
@@ -143,6 +175,8 @@ const quickLinks = [
 	</section>
 
 	<div class="container">
+		<NextUpCard item={nextUp} />
+
 		{featuredEvents.length > 0 && (
 			<section class="section-block" aria-labelledby="pickup-heading">
 				<div class="section-header">
@@ -156,16 +190,20 @@ const quickLinks = [
 					</a>
 				</div>
 				<div class="card-grid card-grid--2">
-					{featuredEvents.map((event) => {
+					{featuredEvents.map(({ event, status, parsedDate }) => {
 						const title = cleanDisplayTitle(event.title);
-						const formHref = sanitizeHref(event.entryFormUrl);
+						const formHref = status.isEntryAvailable ? sanitizeHref(event.entryFormUrl) : undefined;
 						const isSelection = title.includes("選考基準");
 						return (
 							<article class="card card--interactive pickup-card">
 								<div class="card-meta">
-									<span class={`badge ${isSelection ? "badge--brand" : "badge--accent"}`}>
-										{isSelection ? "選考基準・要項" : "注目・案内中"}
-									</span>
+									{status.kind !== "unknown" ? (
+										<StatusBadge status={status} />
+									) : (
+										<span class={`badge ${isSelection ? "badge--brand" : "badge--accent"}`}>
+											{isSelection ? "選考基準・要項" : "案内中"}
+										</span>
+									)}
 								</div>
 								<h3 class="card-title">{title}</h3>
 								<div class="pickup-meta-list">
@@ -178,6 +216,7 @@ const quickLinks = [
 										<span>{event.venue}</span>
 									</div>
 								</div>
+								<EventActions title={title} date={parsedDate} venue={event.venue} />
 								<div class="card-actions">
 									{formHref ? (
 										<>
@@ -237,9 +276,13 @@ const quickLinks = [
 							const external = isExternalHref(href);
 							const tone = getCategoryTone(item.categoryLabel);
 							const cleanTitle = cleanDisplayTitle(item.title);
+							const isNew = isWithinRecentDays(item.publishedDate, today, 14);
 							return (
 								<li class="news-item" data-news-category={item.categoryLabel ?? ""}>
-									<time class="news-date tnum">{formatDisplayDate(item.publishedDate)}</time>
+									<time class="news-date tnum">
+										{isNew && <span class="news-new-dot" title="新着" aria-label="新着"></span>}
+										{formatDisplayDate(item.publishedDate)}
+									</time>
 									{item.categoryLabel && (
 										<span class={`badge badge--${tone} news-badge`}>{item.categoryLabel}</span>
 									)}
@@ -334,18 +377,31 @@ const quickLinks = [
 				</div>
 				<div class="card-grid">
 					{latestGalleries.map((item) => {
-						const thumbSrc = item.coverImage?.src ?? item.coverSrc;
+						const thumb = getGalleryThumbSrc(item.coverSrc);
+						const fallbackSrc = item.coverImage?.src ?? item.coverSrc;
 						return (
 							<a href={`/gallery/${item.slug}`} class="gallery-preview-card">
 								<div class="gallery-preview-media">
-									{thumbSrc && (
+									{thumb ? (
+										<picture>
+											<source srcset={thumb.webp} type="image/webp" />
+											<img
+												src={thumb.jpg}
+												alt={cleanDisplayTitle(item.title)}
+												width="480"
+												height="300"
+												loading="lazy"
+												decoding="async"
+											/>
+										</picture>
+									) : fallbackSrc ? (
 										<img
-											src={thumbSrc}
+											src={fallbackSrc}
 											alt={cleanDisplayTitle(item.title)}
 											loading="lazy"
 											decoding="async"
 										/>
-									)}
+									) : null}
 									{item.photoCountLabel && (
 										<span class="gallery-count-pill">
 											<Icon name="camera" size={13} />
@@ -566,7 +622,7 @@ const quickLinks = [
 
 	.news-item {
 		display: grid;
-		grid-template-columns: 6.75rem 6rem 1fr;
+		grid-template-columns: 7.25rem 6rem 1fr;
 		align-items: center;
 		gap: var(--space-3) var(--space-4);
 		padding: var(--space-4) var(--space-5);
@@ -587,9 +643,20 @@ const quickLinks = [
 	}
 
 	.news-date {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
 		font-size: var(--text-sm);
 		font-weight: 700;
 		color: var(--color-text-muted);
+	}
+
+	.news-new-dot {
+		width: 8px;
+		height: 8px;
+		border-radius: var(--radius-full);
+		background: var(--color-accent-500);
+		flex-shrink: 0;
 	}
 
 	.news-badge {
@@ -654,15 +721,19 @@ const quickLinks = [
 		overflow: hidden;
 	}
 
-	.gallery-preview-media img {
+	.gallery-preview-media :global(picture),
+	.gallery-preview-media :global(img) {
 		width: 100%;
 		height: 100%;
 		object-fit: cover;
 		display: block;
+	}
+
+	.gallery-preview-media :global(img) {
 		transition: transform 0.4s var(--ease-out);
 	}
 
-	.gallery-preview-card:hover .gallery-preview-media img {
+	.gallery-preview-card:hover .gallery-preview-media :global(img) {
 		transform: scale(1.04);
 	}
 
@@ -769,6 +840,7 @@ const quickLinks = [
 		width: 100%;
 		height: 100%;
 		object-fit: cover;
+		object-position: center 22%;
 		border-radius: var(--radius-sm);
 		display: block;
 	}

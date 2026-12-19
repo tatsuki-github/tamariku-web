@@ -12,8 +12,9 @@
     "build": "astro build",
     "preview": "astro preview",
     "deploy": "astro build && wrangler deploy",
-    "typecheck": "astro check",
-    "test": "vitest run"
+		"typecheck": "astro check",
+		"test": "vitest run",
+		"thumbs": "node scripts/generate-thumbnails.mjs"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.3.1",
@@ -27,6 +28,7 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
     "@cloudflare/workers-types": "^5.20260820.1",
+    "sharp": "^0.35.6",
     "vitest": "^5.1.2",
     "wrangler": "^4.125.0"
   },

@@ -1,0 +1,46 @@
+---
+import type { EventStatus } from "../domain/types";
+
+interface Props {
+	status: EventStatus;
+}
+
+const { status } = Astro.props;
+---
+
+{
+	status.kind !== "unknown" && status.label && (
+		<span class={`badge badge--${status.tone} status-badge status-badge--${status.kind}`}>
+			<span class="status-dot" aria-hidden="true"></span>
+			<span>{status.label}</span>
+		</span>
+	)
+}
+
+<style>
+	.status-badge {
+		gap: 0.38rem;
+	}
+
+	.status-dot {
+		width: 7px;
+		height: 7px;
+		border-radius: var(--radius-full);
+		background: currentColor;
+		flex-shrink: 0;
+	}
+
+	.status-badge--closing_soon .status-dot {
+		background: var(--color-accent-500);
+	}
+
+	.status-badge--ended,
+	.status-badge--entry_closed {
+		opacity: 0.85;
+	}
+
+	.status-badge--ended .status-dot,
+	.status-badge--entry_closed .status-dot {
+		background: var(--color-neutral-400);
+	}
+</style>

@@ -2,17 +2,57 @@
 import { PortableText } from "emdash/ui";
 import Base from "../../layouts/Base.astro";
 import PageHeader from "../../components/PageHeader.astro";
+import StatusBadge from "../../components/StatusBadge.astro";
+import EventActions from "../../components/EventActions.astro";
 import EmptyState from "../../components/EmptyState.astro";
 import Icon from "../../components/Icon.astro";
 import { fetchEventsList } from "../../data/cms";
+import { parseFlexibleDate, toJstToday } from "../../domain/dates";
+import { computeEventStatus } from "../../domain/eventStatus";
 import { cleanDisplayTitle, getSafePdfLabel, sanitizeHref } from "../../domain/format";
+import { buildEventJsonLd } from "../../domain/seo";
 
-const events = await fetchEventsList(Astro.cache);
+const today = toJstToday();
+const rawEvents = await fetchEventsList(Astro.cache);
+
+const enriched = rawEvents.map((event) => {
+	const title = cleanDisplayTitle(event.title);
+	const formHref = sanitizeHref(event.entryFormUrl);
+	const pdfHref = sanitizeHref(event.guidelinePdfUrl);
+	const parsedDate = parseFlexibleDate(event.startDate) ?? parseFlexibleDate(event.eventDate);
+	const status = computeEventStatus(
+		{
+			eventDateText: event.eventDate,
+			startDate: event.startDate,
+			entryDeadline: event.entryDeadline,
+			hasEntryForm: Boolean(formHref),
+		},
+		today,
+	);
+	return { event, title, formHref, pdfHref, parsedDate, status };
+});
+
+const activeEvents = enriched.filter((e) => e.status.kind !== "ended");
+const pastEvents = enriched.filter((e) => e.status.kind === "ended");
+
+const eventSchemas = activeEvents
+	.filter((e) => e.parsedDate !== null)
+	.map((e) =>
+		buildEventJsonLd({
+			name: e.title,
+			startDate: e.parsedDate!,
+			venue: e.event.venue,
+			description: e.event.details?.slice(0, 160),
+			url: `${Astro.url.origin}/events`,
+			organizerName: "玉名市陸上競技協会",
+		}),
+	);
 ---
 
 <Base
 	title="大会・申込"
 	description="玉名市陸上競技協会の大会申し込み案内、選考会要項・選考基準をご案内します。"
+	jsonLd={eventSchemas}
 >
 	<PageHeader
 		eyebrow="EVENTS & ENTRY"
@@ -21,64 +61,78 @@ const events = await fetchEventsList(Astro.cache);
 		breadcrumbs={[{ label: "ホーム", href: "/" }, { label: "大会・申込" }]}
 	/>
 
-	{
-		events.length === 0 ? (
-			<EmptyState
-				icon="calendar"
-				title="現在、募集中の大会・お知らせはありません。"
-				description="年間予定はスケジュールページでご確認いただけます。"
-				actionLabel="スケジュールを見る"
-				actionHref="/schedule"
-			/>
-		) : (
-			<div class="events-stack">
-				{events.map((event) => {
-					const title = cleanDisplayTitle(event.title);
-					const formHref = sanitizeHref(event.entryFormUrl);
-					const pdfHref = sanitizeHref(event.guidelinePdfUrl);
-					const isSelection = title.includes("選考基準");
-					return (
-						<article class="card event-card">
-							<div class="event-card-top">
+	{activeEvents.length === 0 ? (
+		<EmptyState
+			icon="calendar"
+			title="現在、募集中の大会・お知らせはありません。"
+			description="年間予定はスケジュールページでご確認いただけます。"
+			actionLabel="スケジュールを見る"
+			actionHref="/schedule"
+		/>
+	) : (
+		<div class="events-stack">
+			{activeEvents.map(({ event, title, formHref, pdfHref, parsedDate, status }) => {
+				const isSelection = title.includes("選考基準");
+				const canApply = Boolean(formHref && status.kind !== "entry_closed");
+				return (
+					<article class={`card event-card ${status.kind === "closing_soon" ? "event-card--urgent" : ""}`}>
+						<div class="event-card-top">
+							{status.kind !== "unknown" ? (
+								<StatusBadge status={status} />
+							) : (
 								<span class={`badge ${isSelection ? "badge--brand" : "badge--accent"}`}>
-									{isSelection ? "選考基準・要項" : "受付・案内中"}
+									{isSelection ? "選考基準・要項" : "案内中"}
 								</span>
+							)}
+							{status.daysUntilEvent !== undefined && status.daysUntilEvent >= 0 && (
+								<span class="days-pill tnum">
+									{status.daysUntilEvent === 0 ? "本日開催" : `開催まであと${status.daysUntilEvent}日`}
+								</span>
+							)}
+						</div>
+
+						<h2 class="event-title">{title}</h2>
+
+						<dl class="event-meta">
+							<div class="meta-cell">
+								<dt>
+									<Icon name="calendar" size={15} />
+									<span>期日</span>
+								</dt>
+								<dd>{event.eventDate}</dd>
 							</div>
+							<div class="meta-cell">
+								<dt>
+									<Icon name="map-pin" size={15} />
+									<span>会場</span>
+								</dt>
+								<dd>{event.venue}</dd>
+							</div>
+						</dl>
 
-							<h2 class="event-title">{title}</h2>
+						<EventActions
+							title={title}
+							date={parsedDate}
+							venue={event.venue}
+							details={event.details}
+						/>
 
-							<dl class="event-meta">
-								<div class="meta-cell">
-									<dt>
-										<Icon name="calendar" size={15} />
-										<span>期日</span>
-									</dt>
-									<dd>{event.eventDate}</dd>
-								</div>
-								<div class="meta-cell">
-									<dt>
-										<Icon name="map-pin" size={15} />
-										<span>会場</span>
-									</dt>
-									<dd>{event.venue}</dd>
-								</div>
-							</dl>
+						{event.details && (
+							<div class="event-details">
+								<p>{event.details}</p>
+							</div>
+						)}
 
-							{event.details && (
-								<div class="event-details">
-									<p>{event.details}</p>
-								</div>
-							)}
+						{event.content && Array.isArray(event.content) && event.content.length > 0 && (
+							<div class="rich-content">
+								<PortableText value={event.content} />
+							</div>
+						)}
 
-							{event.content && Array.isArray(event.content) && event.content.length > 0 && (
-								<div class="rich-content">
-									<PortableText value={event.content} />
-								</div>
-							)}
-
-							{(formHref || pdfHref) && (
-								<div class="card-actions event-actions">
-									{formHref && (
+						{(formHref || pdfHref) && (
+							<div class="card-actions event-actions">
+								{formHref &&
+									(canApply ? (
 										<a
 											href={formHref}
 											target="_blank"
@@ -88,27 +142,62 @@ const events = await fetchEventsList(Astro.cache);
 											<span>申し込む（Googleフォーム）</span>
 											<Icon name="external" size={15} />
 										</a>
-									)}
-									{pdfHref && (
-										<a
-											href={pdfHref}
-											target="_blank"
-											rel="noopener noreferrer"
-											class="btn btn-secondary"
-										>
-											<Icon name="file-text" size={15} />
-											<span>{getSafePdfLabel(event.title)}</span>
-											<Icon name="external" size={14} />
-										</a>
-									)}
-								</div>
-							)}
-						</article>
-					);
-				})}
+									) : (
+										<span class="btn btn-muted" aria-disabled="true">
+											<span>申込受付は終了しました</span>
+										</span>
+									))}
+								{pdfHref && (
+									<a
+										href={pdfHref}
+										target="_blank"
+										rel="noopener noreferrer"
+										class="btn btn-secondary"
+									>
+										<Icon name="file-text" size={15} />
+										<span>{getSafePdfLabel(event.title)}</span>
+										<Icon name="external" size={14} />
+									</a>
+								)}
+							</div>
+						)}
+					</article>
+				);
+			})}
+		</div>
+	)}
+
+	{pastEvents.length > 0 && (
+		<details class="past-events-details">
+			<summary class="past-events-summary">
+				<span>終了した大会・お知らせ（{pastEvents.length}件）</span>
+				<Icon name="chevron-right" size={16} />
+			</summary>
+			<div class="events-stack" style="margin-top: 1rem;">
+				{pastEvents.map(({ event, title, pdfHref, status }) => (
+					<article class="card event-card event-card--past">
+						<div class="event-card-top">
+							<StatusBadge status={status} />
+						</div>
+						<h3 class="card-title">{title}</h3>
+						<div class="card-meta">
+							<Icon name="calendar" size={14} />
+							<span>{event.eventDate}</span>
+						</div>
+						{pdfHref && (
+							<div class="card-actions">
+								<a href={pdfHref} target="_blank" rel="noopener noreferrer" class="btn btn-outline">
+									<Icon name="file-text" size={15} />
+									<span>{getSafePdfLabel(event.title)}</span>
+									<Icon name="external" size={14} />
+								</a>
+							</div>
+						)}
+					</article>
+				))}
 			</div>
-		)
-	}
+		</details>
+	)}
 
 	<div class="notice-box notice-box--info" style="margin-top: 2rem;">
 		<Icon name="info" size={18} />
@@ -130,10 +219,31 @@ const events = await fetchEventsList(Astro.cache);
 		gap: var(--space-4);
 	}
 
+	.event-card--urgent {
+		border-top-color: var(--color-accent-500);
+	}
+
+	.event-card--past {
+		border-top-color: var(--color-neutral-300);
+		background: var(--color-neutral-50);
+		opacity: 0.9;
+	}
+
 	.event-card-top {
 		display: flex;
 		align-items: center;
+		flex-wrap: wrap;
 		gap: var(--space-2);
+	}
+
+	.days-pill {
+		font-size: var(--text-xs);
+		font-weight: 800;
+		color: var(--color-brand-800);
+		background: var(--color-brand-50);
+		border: 1px solid var(--color-brand-100);
+		border-radius: var(--radius-full);
+		padding: 0.2rem 0.65rem;
 	}
 
 	.event-title {
@@ -183,5 +293,37 @@ const events = await fetchEventsList(Astro.cache);
 	.event-actions {
 		padding-top: var(--space-3);
 		border-top: 1px solid var(--color-border);
+	}
+
+	.past-events-details {
+		margin-top: var(--space-8);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-md);
+		background: var(--color-surface);
+		padding: var(--space-4) var(--space-5);
+	}
+
+	.past-events-summary {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		font-size: var(--text-sm);
+		font-weight: 700;
+		color: var(--color-text-muted);
+		cursor: pointer;
+		list-style: none;
+		min-height: 36px;
+	}
+
+	.past-events-summary::-webkit-details-marker {
+		display: none;
+	}
+
+	.past-events-details[open] .past-events-summary :global(svg) {
+		transform: rotate(90deg);
+	}
+
+	.past-events-summary :global(svg) {
+		transition: transform var(--duration-fast) var(--ease-out);
 	}
 </style>

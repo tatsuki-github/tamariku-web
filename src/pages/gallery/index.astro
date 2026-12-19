@@ -7,6 +7,7 @@ import Icon from "../../components/Icon.astro";
 import { fetchGalleriesList } from "../../data/cms";
 import { cleanDisplayTitle } from "../../domain/format";
 import { groupByYearDesc } from "../../domain/results";
+import { getGalleryThumbSrc } from "../../domain/share";
 
 const galleries = await fetchGalleriesList(Astro.cache);
 const yearGroups = groupByYearDesc(galleries);
@@ -19,7 +20,7 @@ const yearGroups = groupByYearDesc(galleries);
 	<PageHeader
 		eyebrow="PHOTO GALLERY"
 		title="ギャラリー"
-		lead="各大会で撮影した写真をアルバム別に掲載しています。アルバムを選ぶと拡大表示・保存ができます。"
+		lead="各大会で撮影した写真をアルバム別に掲載しています。アルバムを選ぶと拡大表示・共有・保存ができます。"
 		breadcrumbs={[{ label: "ホーム", href: "/" }, { label: "ギャラリー" }]}
 	/>
 
@@ -49,11 +50,24 @@ const yearGroups = groupByYearDesc(galleries);
 					<div class="card-grid">
 						{group.items.map((item) => {
 							const title = cleanDisplayTitle(item.title);
+							const thumb = getGalleryThumbSrc(item.coverSrc);
 							return (
 								<a href={`/gallery/${item.slug}`} class="album-card">
 									<div class="album-thumb">
 										{item.coverImage?.src ? (
 											<Image image={item.coverImage} />
+										) : thumb ? (
+											<picture>
+												<source srcset={thumb.webp} type="image/webp" />
+												<img
+													src={thumb.jpg}
+													alt={title}
+													width="480"
+													height="300"
+													loading="lazy"
+													decoding="async"
+												/>
+											</picture>
 										) : item.coverSrc ? (
 											<img
 												src={item.coverSrc}
@@ -138,11 +152,15 @@ const yearGroups = groupByYearDesc(galleries);
 		overflow: hidden;
 	}
 
-	.album-thumb :global(img) {
+	.album-thumb :global(img),
+	.album-thumb :global(picture) {
 		width: 100%;
 		height: 100%;
 		object-fit: cover;
 		display: block;
+	}
+
+	.album-thumb :global(img) {
 		transition: transform 0.45s var(--ease-out);
 	}
 
