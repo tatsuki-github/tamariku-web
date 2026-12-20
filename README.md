@@ -1,6 +1,6 @@
-# 陸上競技協会公式サイト（tamariku-web）
+# 玉名市陸上競技協会公式サイト（tamariku-web）
 
-**Astro + EmDash + Cloudflare Workers（D1 / R2）** で再構築した、陸上競技協会公式サイトのリポジトリです。  
+**Astro + EmDash + Cloudflare Workers（D1 / R2）** で再構築した、玉名市陸上競技協会公式サイトのリポジトリです。  
 既存の静的サイトから CMS 管理・エッジ配信構成へ移行し、ドメイン層の TDD・時間認識 UI・ビルド前サムネイル最適化・アクセシビリティ対応を設計・実装しています。
 
 ## 主な特徴
