@@ -37,6 +37,27 @@ pnpm thumbs       # サムネイル生成
 pnpm build        # 本番ビルド
 ```
 
+## 本番デプロイ（Cloudflare Workers）
+
+- **公開 URL**: https://tamariku-web.tatsuki-tsuchiyama.workers.dev
+- **管理画面**: `/_emdash/admin`（初回アクセス時に `/_emdash/admin/setup` で Passkey 管理者登録）
+- **プロビジョニング済みリソース**:
+  - D1: `tamariku-web-db`（`wrangler.jsonc` に `database_id` 記録済み）
+  - R2: `tamariku-web-media`
+  - KV: `SESSION`（`tamariku-web-session`）
+  - Durable Object: `EMDASH_ROOMS` (`EmDashRoom`)
+  - Secret: `EMDASH_ENCRYPTION_KEY`
+
+```sh
+# 初回・シークレット更新時
+pnpm build && pnpm exec wrangler deploy --secrets-file .env
+
+# 通常の再デプロイ
+pnpm deploy
+```
+
+> 初回起動時の自動シード（`applySeed`）はスキーマ・設定・メニューのみを投入し、サンプルコンテンツは含みません。新規 D1 環境へ初期コンテンツを投入する場合は `emdash seed --content` で SQL を生成し `wrangler d1 execute --remote --file` で反映します。また、`seed/seed.json` の整合性は `tests/unit/seed.test.ts`（`pnpm test`）で検証されます。
+
 ## ディレクトリ構成
 
 - `src/domain/`: 日付解析・開催状態判定・SEO・結果/日程フォーマット等の純粋ロジック

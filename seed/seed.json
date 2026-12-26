@@ -105,13 +105,13 @@
         {
           "slug": "start_date",
           "label": "開催日（自動判定用・任意）",
-          "type": "date",
+          "type": "datetime",
           "required": false
         },
         {
           "slug": "entry_deadline",
           "label": "申込締切日（自動判定用・任意）",
-          "type": "date",
+          "type": "datetime",
           "required": false
         }
       ]
@@ -308,13 +308,13 @@
         {
           "slug": "start_date",
           "label": "開催日（自動判定用・任意）",
-          "type": "date",
+          "type": "datetime",
           "required": false
         },
         {
           "slug": "entry_deadline",
           "label": "申込締切日（自動判定用・任意）",
-          "type": "date",
+          "type": "datetime",
           "required": false
         }
       ]
