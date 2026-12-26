@@ -11,11 +11,13 @@ import {
 	groupByYearDesc,
 	resolveResultAction,
 } from "../../domain/results";
+import { countResultsByCategory, normalizeSearchText } from "../../domain/search";
 import type { ResultCategory } from "../../domain/types";
 
 const results = await fetchResultsList(Astro.cache);
 const yearGroups = groupByYearDesc(results);
 const availableYears = yearGroups.map((g) => g.year);
+const categoryCounts = countResultsByCategory(results);
 
 const categoryOptions: readonly { value: ResultCategory | "all"; label: string }[] = [
 	{ value: "all", label: "すべて" },
@@ -32,7 +34,7 @@ const categoryOptions: readonly { value: ResultCategory | "all"; label: string }
 	<PageHeader
 		eyebrow="RESULTS ARCHIVE"
 		title="大会結果"
-		lead="本協会主催の大会結果を年度・種別ごとにご確認いただけます。"
+		lead="本協会主催の大会結果をキーワード・種別・年度で絞り込んでご確認いただけます。"
 		breadcrumbs={[{ label: "ホーム", href: "/" }, { label: "大会結果" }]}
 	/>
 
@@ -48,6 +50,32 @@ const categoryOptions: readonly { value: ResultCategory | "all"; label: string }
 		) : (
 			<>
 				<section class="results-controls" aria-label="大会結果の絞り込み">
+					<div class="control-group control-group--search">
+						<label for="results-search-input" class="control-label">検索</label>
+						<div class="results-search-wrap">
+							<span class="results-search-icon" aria-hidden="true">
+								<Icon name="search" size={15} />
+							</span>
+							<input
+								id="results-search-input"
+								type="text"
+								inputmode="search"
+								enterkeyhint="search"
+								class="results-search-input"
+								placeholder="大会名・回数・年度で絞り込み（例: 金栗、47回、マラソン）"
+								autocomplete="off"
+							/>
+							<button
+								type="button"
+								id="results-search-clear"
+								class="results-search-clear"
+								aria-label="キーワードをクリア"
+								hidden
+							>
+								<Icon name="x" size={14} />
+							</button>
+						</div>
+					</div>
 					<div class="control-group">
 						<span class="control-label">種別</span>
 						<div class="filter-bar control-chips">
@@ -58,7 +86,8 @@ const categoryOptions: readonly { value: ResultCategory | "all"; label: string }
 									aria-pressed={opt.value === "all" ? "true" : "false"}
 									data-result-cat={opt.value}
 								>
-									{opt.label}
+									<span>{opt.label}</span>
+									<span class="chip-count tnum">{categoryCounts[opt.value]}</span>
 								</button>
 							))}
 						</div>
@@ -86,9 +115,14 @@ const categoryOptions: readonly { value: ResultCategory | "all"; label: string }
 							))}
 						</div>
 					</div>
-					<div class="results-count" aria-live="polite">
-						表示中: <strong id="results-visible-count" class="tnum">{results.length}</strong> /{" "}
-						<span class="tnum">{results.length}</span> 件
+					<div class="results-count-row">
+						<div class="results-count" aria-live="polite">
+							表示中: <strong id="results-visible-count" class="tnum">{results.length}</strong> /{" "}
+							<span class="tnum">{results.length}</span> 件
+						</div>
+						<button type="button" id="results-inline-reset" class="results-inline-reset" hidden>
+							絞り込みを解除
+						</button>
 					</div>
 				</section>
 
@@ -110,10 +144,20 @@ const categoryOptions: readonly { value: ResultCategory | "all"; label: string }
 									const isUnavailable = action.kind === "unavailable";
 									const category = classifyResultCategory(item.title);
 									const hasAwards = Boolean(item.awards && item.awards.trim().length > 0);
+									const displayTitle = cleanDisplayTitle(item.title);
 									const summaryText =
 										isUnavailable
 											? "結果データは現在準備中です。公開までしばらくお待ちください。"
 											: item.summary;
+									const searchBlob = normalizeSearchText(
+										[
+											displayTitle,
+											String(item.year),
+											item.eventDate ?? "",
+											item.summary ?? "",
+											getResultCategoryLabel(category),
+										].join(" "),
+									);
 
 									return (
 										<article
@@ -121,6 +165,7 @@ const categoryOptions: readonly { value: ResultCategory | "all"; label: string }
 											data-result-card
 											data-year={String(item.year)}
 											data-category={category}
+											data-search={searchBlob}
 										>
 											<div class="card-meta">
 												<span class="badge badge--brand">{getResultCategoryLabel(category)}</span>
@@ -136,7 +181,7 @@ const categoryOptions: readonly { value: ResultCategory | "all"; label: string }
 												) : null}
 											</div>
 
-											<h3 class="card-title">{cleanDisplayTitle(item.title)}</h3>
+											<h3 class="card-title">{displayTitle}</h3>
 
 											{item.eventDate && (
 												<div class="card-meta">
@@ -171,7 +216,7 @@ const categoryOptions: readonly { value: ResultCategory | "all"; label: string }
 					<EmptyState
 						icon="info"
 						title="条件に一致する大会結果がありません"
-						description="年度や種別の絞り込みを解除してご確認ください。"
+						description="キーワード・年度・種別の絞り込みを解除してご確認ください。"
 						actionLabel="絞り込みをリセット"
 						resetButtonId="results-reset-btn"
 					/>
@@ -182,6 +227,10 @@ const categoryOptions: readonly { value: ResultCategory | "all"; label: string }
 </Base>
 
 <script>
+	import { normalizeSearchText } from "../../domain/search";
+
+	const searchInput = document.getElementById("results-search-input") as HTMLInputElement | null;
+	const searchClear = document.getElementById("results-search-clear") as HTMLButtonElement | null;
 	const catBtns = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-result-cat]"));
 	const yearBtns = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-result-year]"));
 	const cards = Array.from(document.querySelectorAll<HTMLElement>("[data-result-card]"));
@@ -189,12 +238,37 @@ const categoryOptions: readonly { value: ResultCategory | "all"; label: string }
 	const countEl = document.getElementById("results-visible-count");
 	const emptyEl = document.getElementById("results-empty");
 	const resetBtn = document.getElementById("results-reset-btn");
+	const inlineResetBtn = document.getElementById("results-inline-reset") as HTMLButtonElement | null;
 
 	if (cards.length > 0) {
-		let activeCat = "all";
-		let activeYear = "all";
+		const validCats = new Set(catBtns.map((b) => b.dataset.resultCat ?? "all"));
+		const validYears = new Set(yearBtns.map((b) => b.dataset.resultYear ?? "all"));
 
-		const applyFilters = () => {
+		const params = new URLSearchParams(window.location.search);
+		let activeCat = validCats.has(params.get("cat") ?? "") ? (params.get("cat") ?? "all") : "all";
+		let activeYear = validYears.has(params.get("year") ?? "") ? (params.get("year") ?? "all") : "all";
+		let activeQuery = params.get("q") ?? "";
+
+		if (searchInput && activeQuery) {
+			searchInput.value = activeQuery;
+		}
+
+		const syncUrl = () => {
+			const url = new URL(window.location.href);
+			if (activeCat !== "all") url.searchParams.set("cat", activeCat);
+			else url.searchParams.delete("cat");
+
+			if (activeYear !== "all") url.searchParams.set("year", activeYear);
+			else url.searchParams.delete("year");
+
+			const trimmed = activeQuery.trim();
+			if (trimmed) url.searchParams.set("q", trimmed);
+			else url.searchParams.delete("q");
+
+			window.history.replaceState(null, "", url.toString());
+		};
+
+		const applyFilters = (writeUrl = true) => {
 			catBtns.forEach((btn) => {
 				const selected = btn.dataset.resultCat === activeCat;
 				btn.classList.toggle("is-active", selected);
@@ -206,11 +280,16 @@ const categoryOptions: readonly { value: ResultCategory | "all"; label: string }
 				btn.setAttribute("aria-pressed", String(selected));
 			});
 
+			const tokens = normalizeSearchText(activeQuery).split(" ").filter(Boolean);
+			if (searchClear) searchClear.hidden = activeQuery.length === 0;
+
 			let visibleCount = 0;
 			cards.forEach((card) => {
 				const matchCat = activeCat === "all" || card.dataset.category === activeCat;
 				const matchYear = activeYear === "all" || card.dataset.year === activeYear;
-				const show = matchCat && matchYear;
+				const blob = card.dataset.search ?? "";
+				const matchQuery = tokens.length === 0 || tokens.every((t) => blob.includes(t));
+				const show = matchCat && matchYear && matchQuery;
 				card.hidden = !show;
 				if (show) visibleCount += 1;
 			});
@@ -220,9 +299,28 @@ const categoryOptions: readonly { value: ResultCategory | "all"; label: string }
 				section.hidden = !hasVisible;
 			});
 
+			const hasAnyFilter =
+				activeCat !== "all" || activeYear !== "all" || activeQuery.trim().length > 0;
+			if (inlineResetBtn) inlineResetBtn.hidden = !hasAnyFilter;
 			if (countEl) countEl.textContent = String(visibleCount);
 			if (emptyEl) emptyEl.hidden = visibleCount > 0;
+
+			if (writeUrl) syncUrl();
 		};
+
+		searchInput?.addEventListener("input", () => {
+			activeQuery = searchInput.value;
+			applyFilters();
+		});
+
+		searchClear?.addEventListener("click", () => {
+			activeQuery = "";
+			if (searchInput) {
+				searchInput.value = "";
+				searchInput.focus();
+			}
+			applyFilters();
+		});
 
 		catBtns.forEach((btn) => {
 			btn.addEventListener("click", () => {
@@ -238,11 +336,18 @@ const categoryOptions: readonly { value: ResultCategory | "all"; label: string }
 			});
 		});
 
-		resetBtn?.addEventListener("click", () => {
+		const resetAll = () => {
 			activeCat = "all";
 			activeYear = "all";
+			activeQuery = "";
+			if (searchInput) searchInput.value = "";
 			applyFilters();
-		});
+		};
+
+		resetBtn?.addEventListener("click", resetAll);
+		inlineResetBtn?.addEventListener("click", resetAll);
+
+		applyFilters(false);
 	}
 </script>
 
@@ -251,11 +356,11 @@ const categoryOptions: readonly { value: ResultCategory | "all"; label: string }
 		background: var(--color-surface);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-xs);
-		padding: var(--space-4) var(--space-5);
+		padding: var(--space-5);
 		margin-bottom: var(--space-10);
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-3);
+		gap: var(--space-4);
 	}
 
 	.control-group {
@@ -272,20 +377,110 @@ const categoryOptions: readonly { value: ResultCategory | "all"; label: string }
 		min-width: 2.75rem;
 	}
 
+	.results-search-wrap {
+		position: relative;
+		flex: 1;
+		min-width: min(100%, 260px);
+		max-width: 480px;
+		display: flex;
+		align-items: center;
+	}
+
+	.results-search-icon {
+		position: absolute;
+		left: 0.75rem;
+		color: var(--color-text-subtle);
+		display: inline-flex;
+		pointer-events: none;
+	}
+
+	.results-search-input {
+		width: 100%;
+		min-height: 40px;
+		padding: 0.45rem 2.25rem 0.45rem 2.25rem;
+		border: 1px solid var(--color-neutral-300);
+		border-radius: var(--radius-xs);
+		background: var(--color-bg);
+		color: var(--color-neutral-950);
+		font-family: var(--font-body);
+		font-size: var(--text-sm);
+		transition:
+			border-color var(--duration-fast) var(--ease-out),
+			background-color var(--duration-fast) var(--ease-out);
+	}
+
+	.results-search-input:focus {
+		outline: none;
+		border-color: var(--color-neutral-950);
+		background: var(--color-surface);
+	}
+
+	.results-search-clear {
+		position: absolute;
+		right: 0.35rem;
+		width: 28px;
+		height: 28px;
+		border: none;
+		background: transparent;
+		color: var(--color-text-muted);
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		cursor: pointer;
+	}
+
+	.results-search-clear[hidden] {
+		display: none;
+	}
+
+	.results-search-clear:hover {
+		color: var(--color-neutral-950);
+	}
+
 	.control-chips {
 		margin-bottom: 0;
+	}
+
+	.chip-count {
+		font-size: 0.78rem;
+		opacity: 0.72;
+		margin-left: 0.15rem;
+	}
+
+	.results-count-row {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-3);
+		flex-wrap: wrap;
+		padding-top: var(--space-3);
+		border-top: 1px solid var(--color-border);
 	}
 
 	.results-count {
 		font-size: var(--text-xs);
 		color: var(--color-text-muted);
-		padding-top: var(--space-2);
-		border-top: 1px solid var(--color-neutral-100);
 	}
 
 	.results-count strong {
-		color: var(--color-brand-800);
+		color: var(--color-brand-900);
 		font-size: var(--text-sm);
+	}
+
+	.results-inline-reset {
+		border: none;
+		background: transparent;
+		padding: 0.15rem 0;
+		font-family: var(--font-body);
+		font-size: var(--text-xs);
+		font-weight: 700;
+		color: var(--color-accent-600);
+		border-bottom: 1px solid var(--color-accent-600);
+		cursor: pointer;
+	}
+
+	.results-inline-reset[hidden] {
+		display: none;
 	}
 
 	.year-section {

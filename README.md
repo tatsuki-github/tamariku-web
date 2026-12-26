@@ -20,6 +20,7 @@
 | [ADR 004](docs/adr/004-time-aware-status-and-dates.md) | 時間認識 UI（自由文日付解析＋任意 ISO 日付フィールド併用） |
 | [ADR 005](docs/adr/005-thumbnail-generation-and-assets.md) | ビルド前サムネイル生成（sharp WebP/JPEG）によるギャラリー高速化 |
 | [ADR 006](docs/adr/006-editorial-athletics-visual-redesign.md) | エディトリアル陸上ビジュアルへの全面刷新（勝色×紙白×煉瓦・`Zen Kaku Gothic New`×`Barlow Condensed`） |
+| [ADR 007](docs/adr/007-ux-navigation-search-and-crosslinking.md) | UX 高度化（クイック検索・モバイルボトムタブ・結果⇔ギャラリー相互導線・URL 状態同期） |
 
 ## 技術スタック
 

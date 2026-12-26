@@ -186,6 +186,10 @@ const currentYear = new Date().getFullYear();
 	}
 
 	@media (max-width: 767px) {
+		.site-footer {
+			padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+		}
+
 		.footer-grid {
 			grid-template-columns: 1fr;
 			gap: var(--space-8);

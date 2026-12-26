@@ -99,6 +99,16 @@ const totalStr = String(slides.length).padStart(2, "0");
 								<button
 									type="button"
 									class="hero-arrow-btn"
+									aria-label="自動切替を一時停止"
+									aria-pressed="false"
+									data-hero-toggle
+								>
+									<span class="hero-pause-icon"><Icon name="pause" size={14} /></span>
+									<span class="hero-play-icon" hidden><Icon name="play" size={14} /></span>
+								</button>
+								<button
+									type="button"
+									class="hero-arrow-btn"
 									aria-label="前の写真へ"
 									data-hero-prev
 								>
@@ -127,12 +137,43 @@ const totalStr = String(slides.length).padStart(2, "0");
 		const dots = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-hero-dot]"));
 		const prevBtn = root.querySelector<HTMLButtonElement>("[data-hero-prev]");
 		const nextBtn = root.querySelector<HTMLButtonElement>("[data-hero-next]");
+		const toggleBtn = root.querySelector<HTMLButtonElement>("[data-hero-toggle]");
+		const pauseIcon = toggleBtn?.querySelector<HTMLElement>(".hero-pause-icon");
+		const playIcon = toggleBtn?.querySelector<HTMLElement>(".hero-play-icon");
 		const captionEl = root.querySelector<HTMLElement>("[data-hero-caption]");
 		const counterEl = root.querySelector<HTMLElement>("[data-hero-counter]");
 		if (slides.length <= 1) return;
 
 		const totalStr = String(slides.length).padStart(2, "0");
+		const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 		let current = 0;
+		let userPaused = reducedMotion;
+		let pointerPaused = false;
+		let timerId: number | undefined;
+
+		const syncToggleUi = () => {
+			if (!toggleBtn) return;
+			toggleBtn.setAttribute("aria-pressed", String(userPaused));
+			toggleBtn.setAttribute(
+				"aria-label",
+				userPaused ? "自動切替を再開" : "自動切替を一時停止",
+			);
+			if (pauseIcon) pauseIcon.hidden = userPaused;
+			if (playIcon) playIcon.hidden = !userPaused;
+		};
+
+		const stopAuto = () => {
+			if (timerId !== undefined) {
+				window.clearInterval(timerId);
+				timerId = undefined;
+			}
+		};
+
+		const startAuto = () => {
+			stopAuto();
+			if (userPaused || pointerPaused || document.hidden) return;
+			timerId = window.setInterval(() => goTo(current + 1), 7000);
+		};
 
 		const goTo = (nextIndex: number) => {
 			current = ((nextIndex % slides.length) + slides.length) % slides.length;
@@ -154,23 +195,54 @@ const totalStr = String(slides.length).padStart(2, "0");
 			}
 		};
 
-		prevBtn?.addEventListener("click", () => goTo(current - 1));
-		nextBtn?.addEventListener("click", () => goTo(current + 1));
+		const manualGo = (idx: number) => {
+			goTo(idx);
+			startAuto();
+		};
+
+		prevBtn?.addEventListener("click", () => manualGo(current - 1));
+		nextBtn?.addEventListener("click", () => manualGo(current + 1));
+		toggleBtn?.addEventListener("click", () => {
+			userPaused = !userPaused;
+			syncToggleUi();
+			startAuto();
+		});
 		dots.forEach((dot, i) => {
-			dot.addEventListener("click", () => goTo(i));
+			dot.addEventListener("click", () => manualGo(i));
 			dot.addEventListener("keydown", (event) => {
 				if (event.key === "ArrowRight") {
 					event.preventDefault();
 					const target = (i + 1) % dots.length;
-					goTo(target);
+					manualGo(target);
 					dots[target]?.focus();
 				} else if (event.key === "ArrowLeft") {
 					event.preventDefault();
 					const target = (i - 1 + dots.length) % dots.length;
-					goTo(target);
+					manualGo(target);
 					dots[target]?.focus();
 				}
 			});
+		});
+
+		root.addEventListener("mouseenter", () => {
+			pointerPaused = true;
+			stopAuto();
+		});
+		root.addEventListener("mouseleave", () => {
+			pointerPaused = false;
+			startAuto();
+		});
+		root.addEventListener("focusin", () => {
+			pointerPaused = true;
+			stopAuto();
+		});
+		root.addEventListener("focusout", () => {
+			pointerPaused = false;
+			startAuto();
+		});
+		document.addEventListener("visibilitychange", () => {
+			if (document.hidden) stopAuto();
+			else startAuto();
 		});
 
 		let touchStartX = 0;
@@ -186,11 +258,14 @@ const totalStr = String(slides.length).padStart(2, "0");
 			(event) => {
 				const delta = (event.changedTouches[0]?.clientX ?? 0) - touchStartX;
 				if (Math.abs(delta) > 48) {
-					goTo(delta < 0 ? current + 1 : current - 1);
+					manualGo(delta < 0 ? current + 1 : current - 1);
 				}
 			},
 			{ passive: true },
 		);
+
+		syncToggleUi();
+		startAuto();
 	});
 </script>
 
@@ -419,6 +494,17 @@ const totalStr = String(slides.length).padStart(2, "0");
 		border-color: rgba(247, 245, 240, 0.6);
 	}
 
+	.hero-pause-icon,
+	.hero-play-icon {
+		display: inline-flex;
+		align-items: center;
+	}
+
+	.hero-pause-icon[hidden],
+	.hero-play-icon[hidden] {
+		display: none;
+	}
+
 	@media (max-width: 979px) {
 		.hero-grid {
 			grid-template-columns: 1fr;
@@ -432,8 +518,21 @@ const totalStr = String(slides.length).padStart(2, "0");
 	}
 
 	@media (max-width: 639px) {
+		.hero-grid {
+			gap: var(--space-5);
+			padding-block: var(--space-5) var(--space-7);
+		}
+
 		.hero-frame {
-			aspect-ratio: 4 / 3;
+			aspect-ratio: 16 / 10;
+		}
+
+		.hero-kicker {
+			margin-bottom: var(--space-3);
+		}
+
+		.hero-lead {
+			margin-top: var(--space-4);
 		}
 
 		.hero-segments {
@@ -445,8 +544,9 @@ const totalStr = String(slides.length).padStart(2, "0");
 		}
 
 		.hero-actions {
+			margin-top: var(--space-5);
 			width: 100%;
-			gap: var(--space-4);
+			gap: var(--space-3);
 		}
 
 		.hero-actions .btn {

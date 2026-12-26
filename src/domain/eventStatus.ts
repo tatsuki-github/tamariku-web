@@ -121,6 +121,7 @@ export function findNextUpItem(
 		);
 		candidates.push({
 			kind: "event",
+			slug: ev.slug,
 			title: cleanDisplayTitle(ev.title),
 			dateLabel: ev.eventDate,
 			venue: ev.venue,
@@ -149,6 +150,7 @@ export function findNextUpItem(
 		);
 		candidates.push({
 			kind: "practice",
+			slug: pr.slug,
 			title: cleanDisplayTitle(pr.title),
 			dateLabel: pr.scheduleText,
 			venue: pr.venue,
@@ -167,6 +169,7 @@ export function findNextUpItem(
 		if (daysUntil < 0) continue;
 		candidates.push({
 			kind: "schedule",
+			slug: sc.slug,
 			title: stripExternalMarker(sc.title),
 			dateLabel: `${sc.fiscalYear}年 ${sc.dateLabel}`,
 			venue: sc.venue,

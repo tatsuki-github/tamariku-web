@@ -7,9 +7,8 @@ interface Props {
 	jsonLd?: readonly Record<string, unknown>[];
 }
 
-const { siteTitle, image, jsonLd = [] } = Astro.props;
+const { siteTitle, jsonLd = [] } = Astro.props;
 const origin = Astro.url.origin;
-const ogImageUrl = resolveAbsoluteUrl(image || "/og-default.jpg", origin);
 
 const orgJsonLd = buildOrganizationJsonLd({
 	name: siteTitle,

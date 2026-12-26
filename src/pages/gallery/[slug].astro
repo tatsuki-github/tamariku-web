@@ -5,9 +5,10 @@ import PageHeader from "../../components/PageHeader.astro";
 import Lightbox from "../../components/Lightbox.astro";
 import EmptyState from "../../components/EmptyState.astro";
 import Icon from "../../components/Icon.astro";
-import { fetchGalleryDetail } from "../../data/cms";
-import { cleanDisplayTitle } from "../../domain/format";
-import { parseGallerySections } from "../../domain/results";
+import { fetchGalleryDetail, fetchResultsList } from "../../data/cms";
+import { findRelatedResultForGallery } from "../../domain/crossLink";
+import { cleanDisplayTitle, sanitizeHref } from "../../domain/format";
+import { parseGallerySections, resolveResultAction } from "../../domain/results";
 import { getGalleryThumbSrc } from "../../domain/share";
 
 const { slug } = Astro.params;
@@ -15,12 +16,22 @@ if (!slug) {
 	return Astro.redirect("/gallery");
 }
 
-const entry = await fetchGalleryDetail(slug, Astro.cache);
+const [entry, allResults] = await Promise.all([
+	fetchGalleryDetail(slug, Astro.cache),
+	fetchResultsList(Astro.cache),
+]);
 if (!entry) {
 	return Astro.redirect("/404");
 }
 
 const title = cleanDisplayTitle(String(entry.data.title ?? "ギャラリー"));
+const year = Number(entry.data.year ?? new Date().getFullYear());
+const relatedResult = findRelatedResultForGallery({ slug, title, year }, allResults);
+const relatedResultAction = relatedResult ? resolveResultAction(relatedResult) : null;
+const relatedResultHref = relatedResultAction
+	? (sanitizeHref(relatedResultAction.href) ?? `/results/${relatedResult!.slug}`)
+	: null;
+const relatedResultExternal = relatedResultAction?.kind === "external_pdf";
 const coverImage = entry.data.cover_image as
 	| { id: string; src?: string; alt?: string }
 	| undefined;
@@ -60,20 +71,22 @@ const countText = entry.data.photo_count_label
 	)}
 
 	{sections.length > 1 && (
-		<div class="filter-bar" role="group" aria-label="写真セクション切替">
-			<button type="button" class="chip is-active" aria-pressed="true" data-sec-filter="all">
-				すべて（{totalPhotos}）
-			</button>
-			{sections.map((section, idx) => (
-				<button
-					type="button"
-					class="chip"
-					aria-pressed="false"
-					data-sec-filter={`sec-${idx}`}
-				>
-					{cleanDisplayTitle(section.heading)}（{section.photos.length}）
+		<div class="sticky-sec-bar">
+			<div class="filter-bar sticky-sec-chips" role="group" aria-label="写真セクション切替">
+				<button type="button" class="chip is-active" aria-pressed="true" data-sec-filter="all">
+					すべて（{totalPhotos}）
 				</button>
-			))}
+				{sections.map((section, idx) => (
+					<button
+						type="button"
+						class="chip"
+						aria-pressed="false"
+						data-sec-filter={`sec-${idx}`}
+					>
+						{cleanDisplayTitle(section.heading)}（{section.photos.length}）
+					</button>
+				))}
+			</div>
 		</div>
 	)}
 
@@ -146,6 +159,25 @@ const countText = entry.data.photo_count_label
 		</div>
 	)}
 
+	{relatedResult && relatedResultHref && relatedResultAction && (
+		<aside class="result-crosslink" aria-label="この大会の公式結果">
+			<div>
+				<span class="result-crosslink-eyebrow">RELATED RESULT</span>
+				<h2 class="result-crosslink-title">{cleanDisplayTitle(relatedResult.title)} の大会結果</h2>
+			</div>
+			<a
+				href={relatedResultHref}
+				target={relatedResultExternal ? "_blank" : undefined}
+				rel={relatedResultExternal ? "noopener noreferrer" : undefined}
+				class="btn btn-primary"
+			>
+				<Icon name={relatedResultExternal ? "file-text" : "trophy"} size={15} />
+				<span>{relatedResultAction.label}</span>
+				<Icon name={relatedResultExternal ? "external" : "arrow-right"} size={14} />
+			</a>
+		</aside>
+	)}
+
 	<div class="detail-back-bar">
 		<a href="/gallery" class="btn btn-outline">
 			<Icon name="arrow-left" size={16} />
@@ -181,6 +213,51 @@ const countText = entry.data.photo_count_label
 </script>
 
 <style>
+	.sticky-sec-bar {
+		position: sticky;
+		top: var(--header-height);
+		z-index: 20;
+		background: var(--color-bg);
+		padding-block: var(--space-3);
+		margin-bottom: var(--space-6);
+		border-bottom: 1px solid var(--color-border);
+	}
+
+	.sticky-sec-chips {
+		margin-bottom: 0;
+	}
+
+	.result-crosslink {
+		margin-top: var(--space-10);
+		background: var(--color-surface);
+		border: 1px solid var(--color-border);
+		border-top: 2px solid var(--color-brand-900);
+		border-radius: var(--radius-xs);
+		padding: var(--space-5) var(--space-6);
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-4);
+		flex-wrap: wrap;
+	}
+
+	.result-crosslink-eyebrow {
+		display: block;
+		font-family: var(--font-display);
+		font-size: 0.78rem;
+		font-weight: 600;
+		letter-spacing: 0.14em;
+		color: var(--color-accent-600);
+		margin-bottom: 0.2rem;
+	}
+
+	.result-crosslink-title {
+		margin: 0;
+		font-size: var(--text-lg);
+		font-weight: 700;
+		color: var(--color-neutral-950);
+	}
+
 	.album-hero-cover {
 		margin-bottom: var(--space-8);
 		border-radius: var(--radius-xs);

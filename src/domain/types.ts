@@ -111,6 +111,7 @@ export interface SimpleDate {
 
 export interface NextUpItem {
 	readonly kind: "event" | "practice" | "schedule";
+	readonly slug?: string;
 	readonly title: string;
 	readonly dateLabel: string;
 	readonly venue?: string;

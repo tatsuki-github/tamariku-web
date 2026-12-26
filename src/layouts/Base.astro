@@ -8,6 +8,8 @@ import { resolveAbsoluteUrl, resolveOgTitle } from "../domain/seo";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import BackToTop from "../components/BackToTop.astro";
+import MobileTabBar from "../components/MobileTabBar.astro";
+import SearchDialog from "../components/SearchDialog.astro";
 import SeoHead from "../components/SeoHead.astro";
 import "../styles/theme.css";
 
@@ -115,6 +117,8 @@ const pageCtx = createPublicPageContext({
 		</div>
 
 		<BackToTop />
+		<MobileTabBar currentPath={Astro.url.pathname} />
+		<SearchDialog />
 		<EmDashBodyEnd page={pageCtx} />
 	</body>
 </html>

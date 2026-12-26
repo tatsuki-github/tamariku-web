@@ -61,6 +61,12 @@ const todayShort = formatShortJpDate(today);
 					協会主催のみ
 				</button>
 			</div>
+			{todayInsertBeforeSlug && (
+				<button type="button" id="jump-to-today" class="chip jump-today-btn">
+					<span>次の予定へ</span>
+					<span aria-hidden="true">↓</span>
+				</button>
+			)}
 			{yearSchedules.length > 0 && (
 				<a
 					href={`/schedule/${activeYear}.ics`}
@@ -116,7 +122,7 @@ const todayShort = formatShortJpDate(today);
 								return (
 									<>
 										{isTodayHere && (
-											<tr class="today-divider-row" aria-label={`今日（${todayShort}）`}>
+											<tr class="today-divider-row" data-today-divider aria-label={`今日（${todayShort}）`}>
 												<td colspan="5">
 													<span class="today-line">
 														<span class="today-pill tnum">TODAY {todayShort}</span>
@@ -181,7 +187,7 @@ const todayShort = formatShortJpDate(today);
 						return (
 							<>
 								{isTodayHere && (
-									<li class="today-divider-mobile" aria-label={`今日（${todayShort}）`}>
+									<li class="today-divider-mobile" data-today-divider aria-label={`今日（${todayShort}）`}>
 										<span class="today-line">
 											<span class="today-pill tnum">TODAY {todayShort}</span>
 										</span>
@@ -252,12 +258,17 @@ const todayShort = formatShortJpDate(today);
 <script>
 	const filterBtns = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-sched-filter]"));
 	const rows = Array.from(document.querySelectorAll<HTMLElement>("[data-sched-row]"));
+	const todayDividers = Array.from(document.querySelectorAll<HTMLElement>("[data-today-divider]"));
+	const jumpBtn = document.getElementById("jump-to-today");
 	const countEl = document.getElementById("sched-visible-count");
 	const emptyEl = document.getElementById("sched-empty");
 	const resetBtn = document.getElementById("sched-reset-btn");
 
 	if (filterBtns.length > 0 && rows.length > 0) {
-		const applyFilter = (mode: string) => {
+		const params = new URLSearchParams(window.location.search);
+		const initialMode = params.get("hosted") === "1" ? "hosted" : "all";
+
+		const applyFilter = (mode: string, writeUrl = true) => {
 			filterBtns.forEach((btn) => {
 				const active = btn.dataset.schedFilter === mode;
 				btn.classList.toggle("is-active", active);
@@ -270,15 +281,37 @@ const todayShort = formatShortJpDate(today);
 				row.hidden = !show;
 				if (show && row.tagName === "TR") visibleDesktop += 1;
 			});
+			todayDividers.forEach((div) => {
+				div.hidden = visibleDesktop === 0;
+			});
 			if (countEl) countEl.textContent = String(visibleDesktop);
 			if (emptyEl) emptyEl.hidden = visibleDesktop > 0;
+
+			if (writeUrl) {
+				const url = new URL(window.location.href);
+				if (mode === "hosted") url.searchParams.set("hosted", "1");
+				else url.searchParams.delete("hosted");
+				window.history.replaceState(null, "", url.toString());
+			}
 		};
 
 		filterBtns.forEach((btn) => {
 			btn.addEventListener("click", () => applyFilter(btn.dataset.schedFilter ?? "all"));
 		});
 		resetBtn?.addEventListener("click", () => applyFilter("all"));
+		applyFilter(initialMode, false);
 	}
+
+	jumpBtn?.addEventListener("click", () => {
+		const isMobile = window.matchMedia("(max-width: 767px)").matches;
+		const target = document.querySelector<HTMLElement>(
+			isMobile ? ".today-divider-mobile" : ".today-divider-row",
+		);
+		if (target) {
+			const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+			target.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
+		}
+	});
 </script>
 
 <style>
@@ -314,6 +347,21 @@ const todayShort = formatShortJpDate(today);
 		padding-inline: var(--space-4);
 		border-radius: var(--radius-xs);
 		font-size: var(--text-xs);
+	}
+
+	.jump-today-btn {
+		border-color: var(--color-accent-600);
+		color: var(--color-accent-700);
+	}
+
+	.jump-today-btn:hover {
+		background: var(--color-accent-600);
+		border-color: var(--color-accent-600);
+		color: var(--color-white);
+	}
+
+	[data-today-divider][hidden] {
+		display: none;
 	}
 
 	.sched-count {

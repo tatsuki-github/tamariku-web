@@ -15,6 +15,7 @@ import {
 	fetchSchedulesList,
 } from "../data/cms";
 import { isWithinRecentDays, parseFlexibleDate, toJstToday } from "../domain/dates";
+import { excludeNextUpDuplicate } from "../domain/crossLink";
 import { computeEventStatus, findNextUpItem } from "../domain/eventStatus";
 import {
 	cleanDisplayTitle,
@@ -51,7 +52,7 @@ const nextUp = findNextUpItem(allEvents, allPractices, allSchedules, today);
 const latestNews = getLatestNews(allNews, 10);
 const newsCategories = getNewsCategories(latestNews);
 
-const featuredEvents = allEvents
+const featuredEvents = excludeNextUpDuplicate(allEvents, nextUp)
 	.map((event) => {
 		const status = computeEventStatus(
 			{
@@ -183,35 +184,37 @@ const indexLinks = [
 						<Icon name="arrow-right" size={15} />
 					</a>
 				</div>
-				<div class="card-grid card-grid--2">
+				<div class={`card-grid ${featuredEvents.length === 1 ? "pickup-grid--single" : "card-grid--2"}`}>
 					{featuredEvents.map(({ event, status, parsedDate }) => {
 						const title = cleanDisplayTitle(event.title);
 						const formHref = status.isEntryAvailable ? sanitizeHref(event.entryFormUrl) : undefined;
 						const isSelection = title.includes("選考基準");
 						return (
-							<article class="card card--interactive pickup-card">
-								<div class="card-meta">
-									{status.kind !== "unknown" ? (
-										<StatusBadge status={status} />
-									) : (
-										<span class={`badge ${isSelection ? "badge--brand" : "badge--accent"}`}>
-											{isSelection ? "選考基準・要項" : "案内中"}
-										</span>
-									)}
-								</div>
-								<h3 class="card-title">{title}</h3>
-								<div class="pickup-meta-list">
-									<div class="pickup-meta-item">
-										<Icon name="calendar" size={14} />
-										<span>{event.eventDate}</span>
+							<article class={`card card--interactive pickup-card ${featuredEvents.length === 1 ? "pickup-card--wide" : ""}`}>
+								<div class="pickup-card-main">
+									<div class="card-meta">
+										{status.kind !== "unknown" ? (
+											<StatusBadge status={status} />
+										) : (
+											<span class={`badge ${isSelection ? "badge--brand" : "badge--accent"}`}>
+												{isSelection ? "選考基準・要項" : "案内中"}
+											</span>
+										)}
 									</div>
-									<div class="pickup-meta-item">
-										<Icon name="map-pin" size={14} />
-										<span>{event.venue}</span>
+									<h3 class="card-title">{title}</h3>
+									<div class="pickup-meta-list">
+										<div class="pickup-meta-item">
+											<Icon name="calendar" size={14} />
+											<span>{event.eventDate}</span>
+										</div>
+										<div class="pickup-meta-item">
+											<Icon name="map-pin" size={14} />
+											<span>{event.venue}</span>
+										</div>
 									</div>
+									<EventActions title={title} date={parsedDate} venue={event.venue} />
 								</div>
-								<EventActions title={title} date={parsedDate} venue={event.venue} />
-								<div class="card-actions">
+								<div class="card-actions pickup-card-actions">
 									{formHref ? (
 										<>
 											<a
@@ -556,6 +559,31 @@ const indexLinks = [
 	}
 
 	/* Pickup */
+	.pickup-grid--single {
+		grid-template-columns: 1fr;
+	}
+
+	.pickup-card-main {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-3);
+		min-width: 0;
+		flex: 1;
+	}
+
+	.pickup-card--wide {
+		display: grid;
+		grid-template-columns: 1fr auto;
+		align-items: center;
+		gap: var(--space-6);
+	}
+
+	.pickup-card--wide .pickup-card-actions {
+		margin-top: 0;
+		padding-top: 0;
+		flex-shrink: 0;
+	}
+
 	.pickup-meta-list {
 		display: flex;
 		flex-direction: column;
@@ -588,11 +616,12 @@ const indexLinks = [
 	}
 
 	.news-item {
+		position: relative;
 		display: grid;
 		grid-template-columns: 7rem 6.25rem 1fr;
 		align-items: center;
 		gap: var(--space-3) var(--space-4);
-		padding: var(--space-4) var(--space-2);
+		padding: var(--space-4) var(--space-3);
 		border-bottom: 1px solid var(--color-border);
 		transition: background-color var(--duration-fast) var(--ease-out);
 	}
@@ -638,6 +667,16 @@ const indexLinks = [
 		text-decoration: none;
 		min-width: 0;
 		overflow-wrap: anywhere;
+	}
+
+	.news-title::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+	}
+
+	.news-title--plain::after {
+		display: none;
 	}
 
 	.news-title:hover {
@@ -863,6 +902,11 @@ const indexLinks = [
 		.index-desc,
 		:global(.index-arrow) {
 			display: none;
+		}
+
+		.pickup-card--wide {
+			grid-template-columns: 1fr;
+			gap: var(--space-4);
 		}
 
 		.news-item {
