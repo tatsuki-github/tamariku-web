@@ -16,16 +16,16 @@ const instagramUrl = "https://www.instagram.com/tama_ri.ku/";
 	<PageHeader
 		eyebrow="CONTACT"
 		title="お問い合わせ"
-		lead="目的に合わせて、ご意見箱・Instagram DM・メールの3つの窓口をご利用ください。"
+		lead="ご用件に合わせて、ご意見箱・Instagram DM・メールの3つの窓口をご利用ください。"
 		breadcrumbs={[{ label: "ホーム", href: "/" }, { label: "お問い合わせ" }]}
 	/>
 
-	<div class="card-grid">
+	<div class="card-grid contact-grid">
 		<article class="card contact-card">
-			<span class="contact-icon contact-icon--accent" aria-hidden="true">
-				<Icon name="message" size={22} />
-			</span>
-			<span class="badge badge--accent">匿名送信 OK</span>
+			<div class="contact-head">
+				<span class="contact-num tnum">01</span>
+				<span class="badge badge--accent">匿名送信 OK</span>
+			</div>
 			<h2 class="card-title">ご意見箱（Google フォーム）</h2>
 			<p class="card-desc">
 				協会運営や大会・練習会へのご意見・ご要望をお寄せください。お名前を入力せずに送信することもできます。
@@ -38,21 +38,21 @@ const instagramUrl = "https://www.instagram.com/tama_ri.ku/";
 					class="btn btn-accent contact-btn"
 				>
 					<span>ご意見箱フォームを開く</span>
-					<Icon name="external" size={15} />
+					<Icon name="external" size={14} />
 				</a>
 			</div>
 		</article>
 
 		<article class="card contact-card">
-			<span class="contact-icon contact-icon--brand" aria-hidden="true">
-				<Icon name="instagram" size={22} />
-			</span>
-			<span class="badge badge--brand">返信が必要な方</span>
+			<div class="contact-head">
+				<span class="contact-num tnum">02</span>
+				<span class="badge badge--brand">返信が必要な方</span>
+			</div>
 			<h2 class="card-title">Instagram DM</h2>
 			<p class="card-desc">
 				質問や確認事項など、協会からの返信が必要なご連絡は公式アカウントのダイレクトメッセージが便利です。
 			</p>
-			<div class="contact-handle">@tama_ri.ku</div>
+			<div class="contact-handle tnum">@tama_ri.ku</div>
 			<div class="card-actions">
 				<a
 					href={instagramUrl}
@@ -60,7 +60,7 @@ const instagramUrl = "https://www.instagram.com/tama_ri.ku/";
 					rel="noopener noreferrer"
 					class="btn btn-primary contact-btn"
 				>
-					<Icon name="instagram" size={16} />
+					<Icon name="instagram" size={15} />
 					<span>Instagram を開く</span>
 					<Icon name="external" size={14} />
 				</a>
@@ -68,10 +68,10 @@ const instagramUrl = "https://www.instagram.com/tama_ri.ku/";
 		</article>
 
 		<article class="card contact-card">
-			<span class="contact-icon contact-icon--success" aria-hidden="true">
-				<Icon name="mail" size={22} />
-			</span>
-			<span class="badge badge--success">ファイル送付・公式連絡</span>
+			<div class="contact-head">
+				<span class="contact-num tnum">03</span>
+				<span class="badge badge--neutral">ファイル送付・公式連絡</span>
+			</div>
 			<h2 class="card-title">メール</h2>
 			<p class="card-desc">
 				団体申込の Excel データ送付や、学校・関係団体からの公式なご連絡はこちらのメールアドレスへお送りください。
@@ -82,7 +82,7 @@ const instagramUrl = "https://www.instagram.com/tama_ri.ku/";
 			</div>
 			<div class="card-actions">
 				<a href={`mailto:${contactEmail}`} class="btn btn-secondary contact-btn">
-					<Icon name="mail" size={16} />
+					<Icon name="mail" size={15} />
 					<span>メールアプリを開く</span>
 				</a>
 			</div>
@@ -100,41 +100,34 @@ const instagramUrl = "https://www.instagram.com/tama_ri.ku/";
 <style>
 	.contact-card {
 		gap: var(--space-3);
+		border-top: 2px solid var(--color-neutral-950);
 	}
 
-	.contact-icon {
-		width: 48px;
-		height: 48px;
-		border-radius: 14px;
-		display: inline-flex;
+	.contact-head {
+		display: flex;
 		align-items: center;
-		justify-content: center;
+		justify-content: space-between;
+		gap: var(--space-3);
+		padding-bottom: var(--space-3);
+		border-bottom: 1px solid var(--color-border);
 	}
 
-	.contact-icon--accent {
-		background: var(--color-accent-50);
+	.contact-num {
+		font-size: 1.75rem;
+		font-weight: 700;
+		line-height: 1;
 		color: var(--color-accent-600);
 	}
 
-	.contact-icon--brand {
-		background: var(--color-brand-50);
-		color: var(--color-brand-800);
-	}
-
-	.contact-icon--success {
-		background: var(--color-success-bg);
-		color: var(--color-success-fg);
-	}
-
 	.contact-handle {
-		font-family: var(--font-display);
-		font-weight: 800;
-		color: var(--color-brand-800);
-		background: var(--color-brand-50);
-		border: 1px solid var(--color-brand-100);
-		border-radius: var(--radius-sm);
+		font-weight: 600;
+		letter-spacing: 0.04em;
+		color: var(--color-brand-900);
+		background: var(--color-bg);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-xs);
 		padding: var(--space-2) var(--space-3);
-		font-size: var(--text-sm);
+		font-size: 0.95rem;
 	}
 
 	.email-copy-row {
@@ -143,16 +136,16 @@ const instagramUrl = "https://www.instagram.com/tama_ri.ku/";
 		justify-content: space-between;
 		gap: var(--space-2);
 		flex-wrap: wrap;
-		background: var(--color-neutral-50);
+		background: var(--color-bg);
 		border: 1px solid var(--color-border);
-		border-radius: var(--radius-sm);
+		border-radius: var(--radius-xs);
 		padding: var(--space-2) var(--space-3);
 	}
 
 	.email-link {
 		font-size: var(--text-xs);
 		font-weight: 700;
-		color: var(--color-brand-800);
+		color: var(--color-brand-900);
 		overflow-wrap: anywhere;
 	}
 

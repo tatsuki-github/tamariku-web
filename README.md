@@ -19,6 +19,7 @@
 | [ADR 003](docs/adr/003-design-system-and-navigation-redesign.md) | トップナビゲーション + Vanilla CSS デザイントークン + ゼロ React 強化 UI 方針 |
 | [ADR 004](docs/adr/004-time-aware-status-and-dates.md) | 時間認識 UI（自由文日付解析＋任意 ISO 日付フィールド併用） |
 | [ADR 005](docs/adr/005-thumbnail-generation-and-assets.md) | ビルド前サムネイル生成（sharp WebP/JPEG）によるギャラリー高速化 |
+| [ADR 006](docs/adr/006-editorial-athletics-visual-redesign.md) | エディトリアル陸上ビジュアルへの全面刷新（勝色×紙白×煉瓦・`Zen Kaku Gothic New`×`Barlow Condensed`） |
 
 ## 技術スタック
 

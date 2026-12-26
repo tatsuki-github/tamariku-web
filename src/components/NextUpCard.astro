@@ -28,22 +28,21 @@ const kindLabelMap: Record<NextUpItem["kind"], string> = {
 
 {
 	item ? (
-		<section class="nextup-card" aria-label="次の予定">
-			<div class="nextup-countdown">
-				<span class="nextup-eyebrow">NEXT UP</span>
+		<section class="nextup-board" aria-label="次の予定">
+			<div class="nextup-timing">
+				<span class="nextup-eyebrow">NEXT EVENT</span>
 				<div class="nextup-days tnum">
 					{item.daysUntil === 0 ? (
 						<span class="nextup-today">TODAY</span>
 					) : (
 						<>
-							<span class="nextup-prefix">あと</span>
-							<span class="nextup-num">{item.daysUntil}</span>
-							<span class="nextup-unit">日</span>
+							<span class="nextup-num">{String(item.daysUntil).padStart(2, "0")}</span>
+							<span class="nextup-unit">DAYS</span>
 						</>
 					)}
 				</div>
 				<span class="nextup-date-short tnum">
-					{item.date.month}/{item.date.day}
+					{item.date.year}.{String(item.date.month).padStart(2, "0")}.{String(item.date.day).padStart(2, "0")}
 				</span>
 				<span class="sr-only">{countdownLabel}</span>
 			</div>
@@ -78,26 +77,26 @@ const kindLabelMap: Record<NextUpItem["kind"], string> = {
 						class="btn btn-accent"
 					>
 						<span>申し込む</span>
-						<Icon name="external" size={15} />
+						<Icon name="external" size={14} />
 					</a>
 				) : null}
 				<a href={item.href} class="btn btn-secondary">
 					<span>詳細を見る</span>
-					<Icon name="arrow-right" size={15} />
+					<Icon name="arrow-right" size={14} />
 				</a>
 			</div>
 		</section>
 	) : (
-		<section class="nextup-card nextup-card--empty" aria-label="次の予定">
+		<section class="nextup-board nextup-board--empty" aria-label="次の予定">
 			<div class="nextup-body">
-				<span class="section-eyebrow">NEXT UP</span>
+				<span class="section-eyebrow">NEXT EVENT</span>
 				<h2 class="nextup-title">次回の予定は準備中です</h2>
 				<p class="card-desc">最新の大会・練習会情報は年間スケジュールおよび Instagram で随時お知らせします。</p>
 			</div>
 			<div class="nextup-actions">
 				<a href="/schedule" class="btn btn-primary">
 					<span>年間スケジュールを見る</span>
-					<Icon name="arrow-right" size={15} />
+					<Icon name="arrow-right" size={14} />
 				</a>
 			</div>
 		</section>
@@ -105,79 +104,74 @@ const kindLabelMap: Record<NextUpItem["kind"], string> = {
 }
 
 <style>
-	.nextup-card {
+	.nextup-board {
 		background: var(--color-surface);
-		border: 1px solid var(--color-border);
-		border-left: 5px solid var(--color-accent-500);
-		border-radius: var(--radius-lg);
-		padding: var(--space-5) var(--space-6);
-		box-shadow: var(--shadow-md);
+		border-top: 2px solid var(--color-neutral-950);
+		border-bottom: 1px solid var(--color-border);
+		border-inline: 1px solid var(--color-border);
+		padding: var(--space-6) var(--space-8);
 		display: grid;
-		grid-template-columns: 118px 1fr auto;
+		grid-template-columns: 152px 1fr auto;
 		align-items: center;
-		gap: var(--space-6);
-		margin-top: var(--space-8);
+		gap: var(--space-8);
+		margin-top: var(--space-10);
 	}
 
-	.nextup-card--empty {
+	.nextup-board--empty {
 		grid-template-columns: 1fr auto;
-		border-left-color: var(--color-brand-800);
 	}
 
-	.nextup-countdown {
-		background: linear-gradient(155deg, var(--color-brand-950) 0%, var(--color-brand-800) 100%);
-		color: var(--color-white);
-		border-radius: var(--radius-md);
-		padding: var(--space-3) var(--space-2);
-		text-align: center;
+	.nextup-timing {
+		padding-right: var(--space-6);
+		border-right: 1px solid var(--color-border);
 		display: flex;
 		flex-direction: column;
-		align-items: center;
-		justify-content: center;
-		gap: 0.1rem;
+		align-items: flex-start;
+		gap: 0.2rem;
 	}
 
 	.nextup-eyebrow {
 		font-family: var(--font-display);
-		font-size: 0.62rem;
-		font-weight: 800;
-		letter-spacing: 0.14em;
-		color: #ffb09c;
+		font-size: 0.78rem;
+		font-weight: 600;
+		letter-spacing: 0.16em;
+		color: var(--color-accent-600);
 	}
 
 	.nextup-days {
 		display: flex;
 		align-items: baseline;
-		justify-content: center;
-		gap: 0.15rem;
-		line-height: 1.05;
-	}
-
-	.nextup-prefix,
-	.nextup-unit {
-		font-size: 0.72rem;
-		font-weight: 700;
-		color: var(--color-neutral-200);
+		gap: 0.3rem;
+		line-height: 0.95;
+		margin-block: 0.25rem;
 	}
 
 	.nextup-num {
-		font-size: 2rem;
-		font-weight: 800;
-		color: var(--color-white);
+		font-size: 3.1rem;
+		font-weight: 700;
+		letter-spacing: -0.02em;
+		color: var(--color-neutral-950);
+	}
+
+	.nextup-unit {
+		font-size: 0.85rem;
+		font-weight: 600;
+		letter-spacing: 0.1em;
+		color: var(--color-text-muted);
 	}
 
 	.nextup-today {
-		font-size: 1.15rem;
-		font-weight: 800;
-		color: #ff9c82;
-		padding-block: 0.35rem;
+		font-size: 2rem;
+		font-weight: 700;
+		letter-spacing: 0.04em;
+		color: var(--color-accent-600);
 	}
 
 	.nextup-date-short {
-		font-size: 0.72rem;
-		font-weight: 700;
-		color: var(--color-neutral-300);
-		margin-top: 0.15rem;
+		font-size: 0.88rem;
+		font-weight: 600;
+		letter-spacing: 0.06em;
+		color: var(--color-text-subtle);
 	}
 
 	.nextup-body {
@@ -196,15 +190,16 @@ const kindLabelMap: Record<NextUpItem["kind"], string> = {
 	.nextup-title {
 		margin: 0;
 		font-size: var(--text-lg);
-		font-weight: 800;
-		color: var(--color-brand-950);
-		line-height: 1.35;
+		font-weight: 700;
+		color: var(--color-neutral-950);
+		line-height: 1.4;
+		font-feature-settings: "palt" 1;
 	}
 
 	.nextup-meta {
 		display: flex;
 		flex-wrap: wrap;
-		gap: var(--space-1) var(--space-4);
+		gap: var(--space-1) var(--space-5);
 		font-size: var(--text-xs);
 		color: var(--color-text-muted);
 	}
@@ -212,11 +207,11 @@ const kindLabelMap: Record<NextUpItem["kind"], string> = {
 	.nextup-meta span {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.3rem;
+		gap: 0.35rem;
 	}
 
 	.nextup-meta :global(svg) {
-		color: var(--color-brand-700);
+		color: var(--color-text-subtle);
 		flex-shrink: 0;
 	}
 
@@ -228,15 +223,18 @@ const kindLabelMap: Record<NextUpItem["kind"], string> = {
 	}
 
 	@media (max-width: 900px) {
-		.nextup-card {
-			grid-template-columns: 100px 1fr;
-			gap: var(--space-4);
+		.nextup-board {
+			grid-template-columns: 128px 1fr;
+			gap: var(--space-5);
+			padding: var(--space-5) var(--space-6);
 		}
 
 		.nextup-actions {
 			grid-column: 1 / -1;
 			flex-direction: row;
 			flex-wrap: wrap;
+			padding-top: var(--space-3);
+			border-top: 1px solid var(--color-border);
 		}
 
 		.nextup-actions .btn {
@@ -245,19 +243,24 @@ const kindLabelMap: Record<NextUpItem["kind"], string> = {
 	}
 
 	@media (max-width: 560px) {
-		.nextup-card {
+		.nextup-board {
 			grid-template-columns: 1fr;
 			padding: var(--space-5);
 		}
 
-		.nextup-countdown {
+		.nextup-timing {
+			border-right: none;
+			border-bottom: 1px solid var(--color-border);
+			padding-right: 0;
+			padding-bottom: var(--space-4);
 			flex-direction: row;
+			align-items: baseline;
 			justify-content: space-between;
-			padding: var(--space-3) var(--space-4);
+			gap: var(--space-3);
 		}
 
 		.nextup-num {
-			font-size: 1.5rem;
+			font-size: 2.25rem;
 		}
 	}
 </style>

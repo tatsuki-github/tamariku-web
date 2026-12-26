@@ -183,13 +183,13 @@ const countText = entry.data.photo_count_label
 <style>
 	.album-hero-cover {
 		margin-bottom: var(--space-8);
-		border-radius: var(--radius-md);
+		border-radius: var(--radius-xs);
 		overflow: hidden;
-		box-shadow: var(--shadow-md);
+		border: 1px solid var(--color-border);
 	}
 
 	.gallery-section {
-		margin-bottom: var(--space-10);
+		margin-bottom: var(--space-12);
 	}
 
 	.gallery-section[hidden] {
@@ -198,7 +198,7 @@ const countText = entry.data.photo_count_label
 
 	.photo-grid {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+		grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
 		gap: var(--space-3);
 	}
 
@@ -206,23 +206,18 @@ const countText = entry.data.photo_count_label
 		position: relative;
 		padding: 0;
 		border: 1px solid var(--color-border);
-		border-radius: var(--radius-sm);
+		border-radius: var(--radius-xs);
 		overflow: hidden;
 		background: var(--color-neutral-100);
 		aspect-ratio: 4 / 3;
 		cursor: zoom-in;
 		display: block;
 		width: 100%;
-		transition:
-			transform var(--duration-base) var(--ease-out),
-			box-shadow var(--duration-base) var(--ease-out),
-			border-color var(--duration-fast) var(--ease-out);
+		transition: border-color var(--duration-fast) var(--ease-out);
 	}
 
 	.photo-card:hover {
-		transform: translateY(-2px);
-		box-shadow: var(--shadow-md);
-		border-color: var(--color-brand-600);
+		border-color: var(--color-neutral-950);
 	}
 
 	.photo-card :global(picture),
@@ -234,21 +229,20 @@ const countText = entry.data.photo_count_label
 	}
 
 	.photo-card :global(img) {
-		transition: transform 0.35s var(--ease-out);
+		transition: transform 0.45s var(--ease-out);
 	}
 
 	.photo-card:hover :global(img) {
-		transform: scale(1.04);
+		transform: scale(1.03);
 	}
 
 	.photo-hover-hint {
 		position: absolute;
-		right: 0.5rem;
-		bottom: 0.5rem;
+		right: 0;
+		bottom: 0;
 		width: 32px;
 		height: 32px;
-		border-radius: var(--radius-full);
-		background: rgba(4, 25, 48, 0.72);
+		background: var(--color-brand-950);
 		color: var(--color-white);
 		display: inline-flex;
 		align-items: center;

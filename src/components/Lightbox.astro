@@ -277,21 +277,20 @@ import Icon from "./Icon.astro";
 
 <style>
 	.lightbox {
-		border: none;
-		border-radius: var(--radius-lg);
+		border: 1px solid rgba(247, 245, 240, 0.16);
+		border-radius: var(--radius-sm);
 		padding: 0;
 		width: min(96vw, 1120px);
 		max-width: 96vw;
 		max-height: 94dvh;
-		background: #071321;
+		background: var(--color-brand-950);
 		color: var(--color-white);
-		box-shadow: 0 28px 64px rgba(0, 0, 0, 0.6);
+		box-shadow: 0 28px 64px rgba(0, 0, 0, 0.65);
 		overflow: hidden;
 	}
 
 	.lightbox::backdrop {
-		background: rgba(4, 15, 29, 0.88);
-		backdrop-filter: blur(6px);
+		background: rgba(11, 22, 36, 0.9);
 	}
 
 	.lightbox-shell {
@@ -310,25 +309,24 @@ import Icon from "./Icon.astro";
 	}
 
 	.lightbox-counter {
-		font-size: var(--text-sm);
-		font-weight: 800;
-		color: rgba(241, 245, 249, 0.92);
-		background: rgba(255, 255, 255, 0.12);
-		padding: 0.3rem 0.75rem;
-		border-radius: var(--radius-full);
+		font-size: 0.92rem;
+		font-weight: 600;
+		letter-spacing: 0.1em;
+		color: rgba(247, 245, 240, 0.85);
+		padding: 0.25rem 0;
 	}
 
 	.lightbox-icon-btn {
 		display: inline-flex;
 		align-items: center;
 		gap: var(--space-1);
-		min-height: 44px;
-		padding: 0.4rem 0.9rem;
-		border-radius: var(--radius-full);
-		border: 1px solid rgba(255, 255, 255, 0.28);
-		background: rgba(255, 255, 255, 0.12);
+		min-height: 40px;
+		padding: 0.35rem 0.85rem;
+		border-radius: var(--radius-xs);
+		border: 1px solid rgba(247, 245, 240, 0.28);
+		background: transparent;
 		color: var(--color-white);
-		font-family: var(--font-sans);
+		font-family: var(--font-body);
 		font-size: var(--text-sm);
 		font-weight: 700;
 		cursor: pointer;
@@ -336,7 +334,7 @@ import Icon from "./Icon.astro";
 	}
 
 	.lightbox-icon-btn:hover {
-		background: rgba(255, 255, 255, 0.24);
+		background: rgba(247, 245, 240, 0.14);
 	}
 
 	.lightbox-stage {
@@ -375,10 +373,10 @@ import Icon from "./Icon.astro";
 
 	.lightbox-spinner {
 		position: absolute;
-		width: 34px;
-		height: 34px;
-		border: 3px solid rgba(255, 255, 255, 0.2);
-		border-top-color: #ff7a59;
+		width: 32px;
+		height: 32px;
+		border: 2px solid rgba(247, 245, 240, 0.2);
+		border-top-color: var(--color-accent-500);
 		border-radius: var(--radius-full);
 		animation: lightbox-spin 0.8s linear infinite;
 	}
@@ -398,17 +396,16 @@ import Icon from "./Icon.astro";
 		top: 50%;
 		transform: translateY(-50%);
 		z-index: 3;
-		width: 48px;
-		height: 48px;
-		border-radius: var(--radius-full);
-		border: 1px solid rgba(255, 255, 255, 0.28);
-		background: rgba(7, 19, 33, 0.72);
+		width: 44px;
+		height: 44px;
+		border-radius: var(--radius-xs);
+		border: 1px solid rgba(247, 245, 240, 0.28);
+		background: rgba(11, 22, 36, 0.8);
 		color: var(--color-white);
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
 		cursor: pointer;
-		backdrop-filter: blur(4px);
 		transition: background-color var(--duration-fast) var(--ease-out);
 	}
 
@@ -466,20 +463,20 @@ import Icon from "./Icon.astro";
 	}
 
 	.lightbox-share-btn {
-		border-radius: var(--radius-full);
-		background: rgba(255, 255, 255, 0.14);
-		border-color: rgba(255, 255, 255, 0.28);
+		border-radius: var(--radius-xs);
+		background: transparent;
+		border-color: rgba(247, 245, 240, 0.32);
 		color: var(--color-white);
 		padding-inline: var(--space-4);
 	}
 
 	.lightbox-share-btn:hover {
-		background: rgba(255, 255, 255, 0.24);
+		background: rgba(247, 245, 240, 0.14);
 		color: var(--color-white);
 	}
 
 	.lightbox-dl {
-		border-radius: var(--radius-full);
+		border-radius: var(--radius-xs);
 		padding-inline: var(--space-5);
 	}
 

@@ -31,26 +31,17 @@ const primaryItems = normalizedNav.filter((item) => item.url !== "/");
 <header class="site-header">
 	<div class="container header-inner">
 		<a href="/" class="brand" aria-label={`${siteTitle} トップページ`}>
-			<span class="brand-mark" aria-hidden="true">
-				<svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-					<path
-						d="M3 17C7 17 9 7 21 7"
-						stroke="currentColor"
-						stroke-width="2.6"
-						stroke-linecap="round"
-					/>
-					<path
-						d="M3 20.5C8.5 20.5 11.5 11.5 21 11.5"
-						stroke="#f26b49"
-						stroke-width="2.2"
-						stroke-linecap="round"
-					/>
-					<circle cx="17.5" cy="5.5" r="2" fill="#f26b49" />
+			<span class="brand-emblem" aria-hidden="true">
+				<svg width="26" height="26" viewBox="0 0 28 28" fill="none">
+					<line x1="2" y1="6" x2="22" y2="6" stroke="currentColor" stroke-width="2" />
+					<line x1="2" y1="12" x2="26" y2="12" stroke="currentColor" stroke-width="2" />
+					<line x1="2" y1="18" x2="22" y2="18" stroke="currentColor" stroke-width="2" />
+					<rect x="22" y="3" width="3" height="22" fill="var(--color-accent-600)" />
 				</svg>
 			</span>
 			<span class="brand-text">
 				<span class="brand-title">{siteTitle}</span>
-				<span class="brand-sub">TAMANA TRACK &amp; FIELD</span>
+				<span class="brand-sub">TAMANA CITY ATHLETICS ASSOCIATION</span>
 			</span>
 		</a>
 
@@ -84,8 +75,9 @@ const primaryItems = normalizedNav.filter((item) => item.url !== "/");
 			aria-controls="mobile-drawer"
 			aria-label="メニューを開く"
 		>
-			<span class="menu-icon-open"><Icon name="menu" size={22} /></span>
-			<span class="menu-icon-close"><Icon name="x" size={22} /></span>
+			<span class="menu-icon-open"><Icon name="menu" size={20} /></span>
+			<span class="menu-icon-close"><Icon name="x" size={20} /></span>
+			<span class="mobile-menu-label">MENU</span>
 		</button>
 	</div>
 </header>
@@ -99,16 +91,19 @@ const primaryItems = normalizedNav.filter((item) => item.url !== "/");
 >
 	<div class="drawer-list">
 		{
-			normalizedNav.map((item) => {
+			normalizedNav.map((item, idx) => {
 				const active = isActiveRoute(item.url);
 				return (
 					<a
 						href={item.url}
-						class={`drawer-link ${active ? "is-active" : ""} ${item.url === "/events" ? "drawer-link--accent" : ""}`}
+						class={`drawer-link ${active ? "is-active" : ""}`}
 						aria-current={active ? "page" : undefined}
 					>
-						<span>{item.label}</span>
-						<Icon name="chevron-right" size={18} />
+						<span class="drawer-link-left">
+							<span class="drawer-index tnum">{String(idx).padStart(2, "0")}</span>
+							<span>{item.label}</span>
+						</span>
+						<Icon name="chevron-right" size={16} />
 					</a>
 				);
 			})
@@ -121,9 +116,9 @@ const primaryItems = normalizedNav.filter((item) => item.url !== "/");
 			rel="noopener noreferrer"
 			class="drawer-social"
 		>
-			<Icon name="instagram" size={18} />
+			<Icon name="instagram" size={16} />
 			<span>Instagram (@tama_ri.ku)</span>
-			<Icon name="external" size={14} />
+			<Icon name="external" size={13} />
 		</a>
 	</div>
 </nav>
@@ -166,7 +161,7 @@ const primaryItems = normalizedNav.filter((item) => item.url !== "/");
 			}
 		});
 
-		window.matchMedia("(min-width: 960px)").addEventListener("change", (mq) => {
+		window.matchMedia("(min-width: 980px)").addEventListener("change", (mq) => {
 			if (mq.matches && !drawer.hidden) {
 				setOpen(false);
 			}
@@ -180,9 +175,7 @@ const primaryItems = normalizedNav.filter((item) => item.url !== "/");
 		top: 0;
 		z-index: 40;
 		height: var(--header-height);
-		background: rgba(255, 255, 255, 0.92);
-		backdrop-filter: blur(12px);
-		-webkit-backdrop-filter: blur(12px);
+		background: var(--color-bg);
 		border-bottom: 1px solid var(--color-border);
 	}
 
@@ -191,35 +184,30 @@ const primaryItems = normalizedNav.filter((item) => item.url !== "/");
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: var(--space-4);
+		gap: var(--space-5);
 	}
 
 	.brand {
 		display: inline-flex;
 		align-items: center;
-		gap: var(--space-3);
+		gap: 0.75rem;
 		text-decoration: none;
-		color: var(--color-brand-950);
+		color: var(--color-neutral-950);
 		min-width: 0;
 		flex-shrink: 0;
 	}
 
 	.brand:hover {
 		text-decoration: none;
-		color: var(--color-brand-800);
+		color: var(--color-brand-900);
 	}
 
-	.brand-mark {
-		width: 40px;
-		height: 40px;
-		border-radius: 11px;
-		background: linear-gradient(135deg, var(--color-brand-900) 0%, var(--color-brand-700) 100%);
-		color: var(--color-white);
+	.brand-emblem {
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
+		color: var(--color-brand-900);
 		flex-shrink: 0;
-		box-shadow: 0 4px 10px rgba(11, 59, 110, 0.22);
 	}
 
 	.brand-text {
@@ -230,17 +218,18 @@ const primaryItems = normalizedNav.filter((item) => item.url !== "/");
 	}
 
 	.brand-title {
-		font-size: 1rem;
-		font-weight: 800;
-		letter-spacing: 0.01em;
+		font-size: 1.02rem;
+		font-weight: 700;
+		letter-spacing: 0.02em;
+		font-feature-settings: "palt" 1;
 		white-space: nowrap;
 	}
 
 	.brand-sub {
 		font-family: var(--font-display);
-		font-size: 0.65rem;
-		font-weight: 700;
-		letter-spacing: 0.1em;
+		font-size: 0.7rem;
+		font-weight: 600;
+		letter-spacing: 0.14em;
 		color: var(--color-text-subtle);
 		margin-top: 2px;
 		white-space: nowrap;
@@ -249,97 +238,103 @@ const primaryItems = normalizedNav.filter((item) => item.url !== "/");
 	.desktop-nav {
 		display: flex;
 		align-items: center;
-		gap: var(--space-1);
+		gap: 0.25rem;
 	}
 
 	.nav-link {
 		display: inline-flex;
 		align-items: center;
-		min-height: 40px;
-		padding: 0 0.75rem;
-		border-radius: var(--radius-sm);
+		height: var(--header-height);
+		padding: 0 0.85rem;
 		font-size: var(--text-sm);
 		font-weight: 700;
 		color: var(--color-text-body);
 		text-decoration: none;
 		white-space: nowrap;
 		position: relative;
-		transition:
-			background-color var(--duration-fast) var(--ease-out),
-			color var(--duration-fast) var(--ease-out);
+		transition: color var(--duration-fast) var(--ease-out);
 	}
 
 	.nav-link:hover {
-		background: var(--color-brand-50);
-		color: var(--color-brand-800);
+		color: var(--color-neutral-950);
 		text-decoration: none;
 	}
 
+	.nav-link::after {
+		content: "";
+		position: absolute;
+		left: 0.85rem;
+		right: 0.85rem;
+		bottom: -1px;
+		height: 2px;
+		background: transparent;
+		transition: background-color var(--duration-fast) var(--ease-out);
+	}
+
+	.nav-link:hover::after {
+		background: var(--color-neutral-300);
+	}
+
 	.nav-link.is-active {
-		color: var(--color-brand-800);
-		background: var(--color-brand-50);
+		color: var(--color-neutral-950);
 	}
 
 	.nav-link.is-active::after {
-		content: "";
-		position: absolute;
-		left: 0.75rem;
-		right: 0.75rem;
-		bottom: 4px;
-		height: 2.5px;
-		border-radius: var(--radius-full);
-		background: var(--color-accent-500);
+		background: var(--color-accent-600);
 	}
 
 	.nav-cta {
 		display: inline-flex;
 		align-items: center;
-		min-height: 40px;
+		min-height: 38px;
 		padding: 0 1rem;
-		margin-right: var(--space-1);
-		border-radius: var(--radius-full);
-		background: var(--color-accent-600);
+		margin-right: var(--space-2);
+		border-radius: var(--radius-xs);
+		background: var(--color-brand-900);
 		color: var(--color-white);
 		font-size: var(--text-sm);
 		font-weight: 700;
+		letter-spacing: 0.02em;
 		text-decoration: none;
 		white-space: nowrap;
-		box-shadow: 0 2px 8px rgba(194, 59, 28, 0.25);
-		transition:
-			background-color var(--duration-fast) var(--ease-out),
-			transform var(--duration-fast) var(--ease-out);
+		transition: background-color var(--duration-fast) var(--ease-out);
 	}
 
 	.nav-cta:hover {
-		background: var(--color-accent-700);
+		background: var(--color-accent-600);
 		color: var(--color-white);
 		text-decoration: none;
 	}
 
 	.nav-cta.is-active {
-		background: var(--color-brand-900);
-		box-shadow: 0 2px 8px rgba(6, 37, 71, 0.3);
+		background: var(--color-accent-600);
 	}
 
 	/* Mobile Controls */
 	.mobile-menu-btn {
 		display: none;
-		width: 44px;
-		height: 44px;
+		min-height: 40px;
+		padding: 0 0.75rem;
 		align-items: center;
 		justify-content: center;
-		background: var(--color-surface);
-		color: var(--color-brand-950);
-		border: 1.5px solid var(--color-border);
-		border-radius: var(--radius-sm);
+		gap: 0.35rem;
+		background: transparent;
+		color: var(--color-neutral-950);
+		border: 1px solid var(--color-neutral-300);
+		border-radius: var(--radius-xs);
 		cursor: pointer;
-		padding: 0;
 		flex-shrink: 0;
 	}
 
+	.mobile-menu-label {
+		font-family: var(--font-display);
+		font-size: 0.82rem;
+		font-weight: 700;
+		letter-spacing: 0.12em;
+	}
+
 	.mobile-menu-btn:hover {
-		background: var(--color-brand-50);
-		border-color: var(--color-brand-600);
+		border-color: var(--color-neutral-950);
 	}
 
 	.menu-icon-close {
@@ -357,8 +352,7 @@ const primaryItems = normalizedNav.filter((item) => item.url !== "/");
 	.drawer-backdrop {
 		position: fixed;
 		inset: var(--header-height) 0 0 0;
-		background: rgba(4, 25, 48, 0.45);
-		backdrop-filter: blur(2px);
+		background: rgba(11, 28, 51, 0.42);
 		z-index: 38;
 	}
 
@@ -369,9 +363,8 @@ const primaryItems = normalizedNav.filter((item) => item.url !== "/");
 		right: 0;
 		max-height: calc(100dvh - var(--header-height));
 		overflow-y: auto;
-		background: var(--color-surface);
-		border-bottom: 1px solid var(--color-border);
-		box-shadow: var(--shadow-lg);
+		background: var(--color-bg);
+		border-bottom: 1px solid var(--color-neutral-950);
 		z-index: 39;
 		padding: var(--space-3) var(--space-4) var(--space-5);
 	}
@@ -379,35 +372,44 @@ const primaryItems = normalizedNav.filter((item) => item.url !== "/");
 	.drawer-list {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-1);
 	}
 
 	.drawer-link {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		min-height: 48px;
-		padding: 0.75rem 1rem;
-		border-radius: var(--radius-sm);
+		min-height: 52px;
+		padding: 0.75rem 0.25rem;
+		border-bottom: 1px solid var(--color-border);
 		font-weight: 700;
-		font-size: 0.97rem;
-		color: var(--color-neutral-900);
+		font-size: 0.96rem;
+		color: var(--color-neutral-950);
 		text-decoration: none;
 	}
 
-	.drawer-link:hover {
-		background: var(--color-brand-50);
-		text-decoration: none;
+	.drawer-link:last-child {
+		border-bottom: none;
+	}
+
+	.drawer-link-left {
+		display: inline-flex;
+		align-items: baseline;
+		gap: 0.75rem;
+	}
+
+	.drawer-index {
+		font-size: 0.82rem;
+		font-weight: 600;
+		color: var(--color-text-subtle);
+		letter-spacing: 0.08em;
 	}
 
 	.drawer-link.is-active {
-		background: var(--color-brand-50);
-		color: var(--color-brand-800);
+		color: var(--color-accent-600);
 	}
 
-	.drawer-link--accent {
-		color: var(--color-accent-700);
-		background: var(--color-accent-50);
+	.drawer-link.is-active .drawer-index {
+		color: var(--color-accent-600);
 	}
 
 	.drawer-footer {
@@ -417,31 +419,34 @@ const primaryItems = normalizedNav.filter((item) => item.url !== "/");
 	}
 
 	.drawer-social {
-		display: flex;
+		display: inline-flex;
 		align-items: center;
 		gap: var(--space-2);
 		min-height: 44px;
-		padding: 0 1rem;
-		border-radius: var(--radius-sm);
-		background: var(--color-neutral-100);
-		color: var(--color-neutral-900);
+		color: var(--color-neutral-950);
 		font-size: var(--text-sm);
 		font-weight: 700;
 		text-decoration: none;
 	}
 
 	.drawer-social:hover {
+		color: var(--color-accent-600);
 		text-decoration: none;
-		background: var(--color-neutral-200);
 	}
 
-	@media (max-width: 959px) {
+	@media (max-width: 979px) {
 		.desktop-nav {
 			display: none;
 		}
 
 		.mobile-menu-btn {
 			display: inline-flex;
+		}
+	}
+
+	@media (max-width: 420px) {
+		.brand-sub {
+			display: none;
 		}
 	}
 </style>

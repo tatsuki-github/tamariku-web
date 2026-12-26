@@ -118,34 +118,30 @@ const heroSlides: readonly HeroSlide[] = [
 	},
 ];
 
-const quickLinks = [
+const indexLinks = [
 	{
+		num: "01",
 		href: "/events",
-		icon: "flag" as const,
 		title: "大会・申込",
-		desc: "要項・選考・申込",
-		tone: "accent",
+		desc: "要項・選考基準・エントリー",
 	},
 	{
+		num: "02",
 		href: "/results",
-		icon: "trophy" as const,
 		title: "大会結果",
-		desc: "年度別リザルト・PDF",
-		tone: "brand",
+		desc: "年度別リザルト・記録PDF",
 	},
 	{
+		num: "03",
 		href: "/practice",
-		icon: "running" as const,
 		title: "練習会",
-		desc: "強化練習・個人/団体申込",
-		tone: "success",
+		desc: "強化練習・個人／団体申込",
 	},
 	{
+		num: "04",
 		href: "/schedule",
-		icon: "calendar" as const,
 		title: "スケジュール",
-		desc: "年間大会・行事予定",
-		tone: "info",
+		desc: "年間大会・行事カレンダー",
 	},
 ];
 ---
@@ -157,22 +153,20 @@ const quickLinks = [
 >
 	<HeroShowcase slides={heroSlides} />
 
-	<section class="container quick-strip" aria-label="主要メニュー">
-		<div class="quick-grid">
-			{quickLinks.map((item) => (
-				<a href={item.href} class="quick-card">
-					<span class={`quick-icon quick-icon--${item.tone}`} aria-hidden="true">
-						<Icon name={item.icon} size={22} />
+	<nav class="index-bar" aria-label="主要メニュー">
+		<div class="container index-grid">
+			{indexLinks.map((item) => (
+				<a href={item.href} class="index-item">
+					<span class="index-num tnum">{item.num}</span>
+					<span class="index-body">
+						<span class="index-title">{item.title}</span>
+						<span class="index-desc">{item.desc}</span>
 					</span>
-					<span class="quick-body">
-						<span class="quick-title">{item.title}</span>
-						<span class="quick-desc">{item.desc}</span>
-					</span>
-					<Icon name="arrow-right" size={16} class="quick-arrow" />
+					<Icon name="arrow-right" size={15} class="index-arrow" />
 				</a>
 			))}
 		</div>
-	</section>
+	</nav>
 
 	<div class="container">
 		<NextUpCard item={nextUp} />
@@ -181,12 +175,12 @@ const quickLinks = [
 			<section class="section-block" aria-labelledby="pickup-heading">
 				<div class="section-header">
 					<div>
-						<span class="section-eyebrow">PICK UP</span>
+						<span class="section-eyebrow">01 / PICK UP</span>
 						<h2 id="pickup-heading" class="section-heading">注目の大会・選考会</h2>
 					</div>
 					<a href="/events" class="section-more">
 						<span>すべて見る</span>
-						<Icon name="arrow-right" size={16} />
+						<Icon name="arrow-right" size={15} />
 					</a>
 				</div>
 				<div class="card-grid card-grid--2">
@@ -208,11 +202,11 @@ const quickLinks = [
 								<h3 class="card-title">{title}</h3>
 								<div class="pickup-meta-list">
 									<div class="pickup-meta-item">
-										<Icon name="calendar" size={15} />
+										<Icon name="calendar" size={14} />
 										<span>{event.eventDate}</span>
 									</div>
 									<div class="pickup-meta-item">
-										<Icon name="map-pin" size={15} />
+										<Icon name="map-pin" size={14} />
 										<span>{event.venue}</span>
 									</div>
 								</div>
@@ -227,14 +221,14 @@ const quickLinks = [
 												class="btn btn-accent"
 											>
 												<span>申し込む（Googleフォーム）</span>
-												<Icon name="external" size={15} />
+												<Icon name="external" size={14} />
 											</a>
 											<a href="/events" class="btn btn-ghost">詳細を確認</a>
 										</>
 									) : (
 										<a href="/events" class="btn btn-primary">
 											<span>詳細・要項を見る</span>
-											<Icon name="arrow-right" size={15} />
+											<Icon name="arrow-right" size={14} />
 										</a>
 									)}
 								</div>
@@ -248,7 +242,7 @@ const quickLinks = [
 		<section class="section-block" aria-labelledby="news-heading">
 			<div class="section-header">
 				<div>
-					<span class="section-eyebrow">NEWS</span>
+					<span class="section-eyebrow">02 / NEWS</span>
 					<h2 id="news-heading" class="section-heading">新着情報</h2>
 				</div>
 			</div>
@@ -294,7 +288,7 @@ const quickLinks = [
 											rel={external ? "noopener noreferrer" : undefined}
 										>
 											<span>{cleanTitle}</span>
-											<Icon name={external ? "external" : "chevron-right"} size={16} class="news-arrow" />
+											<Icon name={external ? "external" : "chevron-right"} size={15} class="news-arrow" />
 										</a>
 									) : (
 										<span class="news-title news-title--plain">{cleanTitle}</span>
@@ -319,12 +313,12 @@ const quickLinks = [
 			<section class="section-block" aria-labelledby="latest-results-heading">
 				<div class="section-header">
 					<div>
-						<span class="section-eyebrow">RESULTS</span>
+						<span class="section-eyebrow">03 / RESULTS</span>
 						<h2 id="latest-results-heading" class="section-heading">最新の大会結果</h2>
 					</div>
 					<a href="/results" class="section-more">
 						<span>結果一覧へ</span>
-						<Icon name="arrow-right" size={16} />
+						<Icon name="arrow-right" size={15} />
 					</a>
 				</div>
 				<div class="card-grid">
@@ -336,7 +330,7 @@ const quickLinks = [
 							<article class="card card--interactive">
 								<div class="card-meta">
 									<span class="badge badge--brand">{getResultCategoryLabel(category)}</span>
-									<span class="tnum">{item.year}年</span>
+									<span class="result-year-label tnum">{item.year}</span>
 								</div>
 								<h3 class="card-title">{cleanDisplayTitle(item.title)}</h3>
 								{item.eventDate && (
@@ -350,10 +344,10 @@ const quickLinks = [
 										href={action.href}
 										target={external ? "_blank" : undefined}
 										rel={external ? "noopener noreferrer" : undefined}
-										class={`btn ${action.kind === "unavailable" ? "btn-muted" : "btn-secondary"}`}
+										class={`btn ${action.kind === "unavailable" ? "btn-muted" : "btn-outline"}`}
 									>
 										<span>{action.label}</span>
-										<Icon name={external ? "external" : "arrow-right"} size={15} />
+										<Icon name={external ? "external" : "arrow-right"} size={14} />
 									</a>
 								</div>
 							</article>
@@ -367,12 +361,12 @@ const quickLinks = [
 			<section class="section-block" aria-labelledby="latest-gallery-heading">
 				<div class="section-header">
 					<div>
-						<span class="section-eyebrow">GALLERY</span>
+						<span class="section-eyebrow">04 / GALLERY</span>
 						<h2 id="latest-gallery-heading" class="section-heading">写真ギャラリー</h2>
 					</div>
 					<a href="/gallery" class="section-more">
 						<span>アルバム一覧へ</span>
-						<Icon name="arrow-right" size={16} />
+						<Icon name="arrow-right" size={15} />
 					</a>
 				</div>
 				<div class="card-grid">
@@ -403,14 +397,11 @@ const quickLinks = [
 										/>
 									) : null}
 									{item.photoCountLabel && (
-										<span class="gallery-count-pill">
-											<Icon name="camera" size={13} />
-											<span>{item.photoCountLabel}</span>
-										</span>
+										<span class="gallery-count-tag tnum">{item.photoCountLabel}</span>
 									)}
 								</div>
 								<div class="gallery-preview-body">
-									<span class="gallery-preview-year tnum">{item.year}年</span>
+									<span class="gallery-preview-year tnum">{item.year}</span>
 									<h3 class="gallery-preview-title">{cleanDisplayTitle(item.title)}</h3>
 								</div>
 							</a>
@@ -419,37 +410,34 @@ const quickLinks = [
 				</div>
 			</section>
 		)}
-
-		<section class="section-block" aria-labelledby="sns-heading">
-			<div class="ig-banner">
-				<div class="ig-copy">
-					<span class="ig-badge">
-						<Icon name="instagram" size={15} />
-						<span>OFFICIAL INSTAGRAM</span>
-					</span>
-					<h2 id="sns-heading" class="ig-title">日々の練習や大会の模様を発信中</h2>
-					<p class="ig-text">
-						玉名市陸上競技協会の公式アカウント（@tama_ri.ku）では、練習会のお知らせや当日の雰囲気を写真・動画でリアルタイムにお届けしています。
-					</p>
-					<a
-						href="https://www.instagram.com/tama_ri.ku/"
-						target="_blank"
-						rel="noopener noreferrer"
-						class="btn ig-btn"
-					>
-						<Icon name="instagram" size={18} />
-						<span>@tama_ri.ku をフォロー</span>
-						<Icon name="external" size={15} />
-					</a>
-				</div>
-				<div class="ig-mosaic" aria-hidden="true">
-					<img src="/media/home/home-03.jpg" alt="" loading="lazy" decoding="async" />
-					<img src="/media/home/home-06.jpg" alt="" loading="lazy" decoding="async" />
-					<img src="/media/home/home-04.jpg" alt="" loading="lazy" decoding="async" />
-				</div>
-			</div>
-		</section>
 	</div>
+
+	<section class="ig-spread" aria-labelledby="sns-heading">
+		<div class="container ig-spread-grid">
+			<div class="ig-copy">
+				<span class="ig-eyebrow">OFFICIAL INSTAGRAM / @TAMA_RI.KU</span>
+				<h2 id="sns-heading" class="ig-title">日々の練習と大会の記録を、現場から。</h2>
+				<p class="ig-text">
+					玉名市陸上競技協会の公式アカウントでは、練習会のお知らせや大会当日の雰囲気を写真・動画で随時発信しています。
+				</p>
+				<a
+					href="https://www.instagram.com/tama_ri.ku/"
+					target="_blank"
+					rel="noopener noreferrer"
+					class="btn ig-btn"
+				>
+					<Icon name="instagram" size={16} />
+					<span>@tama_ri.ku を見る</span>
+					<Icon name="external" size={14} />
+				</a>
+			</div>
+			<div class="ig-mosaic" aria-hidden="true">
+				<img src="/media/home/home-03.jpg" alt="" loading="lazy" decoding="async" />
+				<img src="/media/home/home-06.jpg" alt="" loading="lazy" decoding="async" />
+				<img src="/media/home/home-04.jpg" alt="" loading="lazy" decoding="async" />
+			</div>
+		</div>
+	</section>
 </Base>
 
 <script>
@@ -482,89 +470,71 @@ const quickLinks = [
 </script>
 
 <style>
-	/* Quick Overlap Strip */
-	.quick-strip {
-		position: relative;
-		z-index: 5;
-		margin-top: -2.25rem;
+	/* Architectural Index Bar */
+	.index-bar {
+		background: var(--color-surface);
+		border-bottom: 1px solid var(--color-border);
 	}
 
-	.quick-grid {
+	.index-grid {
 		display: grid;
 		grid-template-columns: repeat(4, minmax(0, 1fr));
-		gap: var(--space-3);
 	}
 
-	.quick-card {
-		background: var(--color-surface);
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-md);
-		padding: var(--space-4) var(--space-5);
-		box-shadow: var(--shadow-md);
+	.index-item {
 		display: flex;
 		align-items: center;
 		gap: var(--space-3);
+		padding: var(--space-5) var(--space-5);
+		border-right: 1px solid var(--color-border);
 		text-decoration: none;
-		color: var(--color-text);
+		color: var(--color-neutral-950);
 		min-width: 0;
-		transition:
-			transform var(--duration-base) var(--ease-out),
-			border-color var(--duration-fast) var(--ease-out),
-			box-shadow var(--duration-base) var(--ease-out);
+		transition: background-color var(--duration-fast) var(--ease-out);
 	}
 
-	.quick-card:hover {
-		transform: translateY(-3px);
-		border-color: var(--color-brand-600);
-		box-shadow: var(--shadow-lg);
+	.index-item:first-child {
+		padding-left: 0;
+	}
+
+	.index-item:last-child {
+		border-right: none;
+		padding-right: 0;
+	}
+
+	.index-item:hover {
+		background: var(--color-bg);
 		text-decoration: none;
-		color: var(--color-brand-900);
-	}
-
-	.quick-icon {
-		width: 44px;
-		height: 44px;
-		border-radius: 12px;
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		flex-shrink: 0;
-	}
-
-	.quick-icon--accent {
-		background: var(--color-accent-50);
 		color: var(--color-accent-600);
 	}
 
-	.quick-icon--brand {
-		background: var(--color-brand-50);
-		color: var(--color-brand-800);
+	.index-num {
+		font-size: 1.05rem;
+		font-weight: 600;
+		letter-spacing: 0.08em;
+		color: var(--color-accent-600);
+		flex-shrink: 0;
 	}
 
-	.quick-icon--success {
-		background: var(--color-success-bg);
-		color: var(--color-success-fg);
-	}
-
-	.quick-icon--info {
-		background: var(--color-info-bg);
-		color: var(--color-info-fg);
-	}
-
-	.quick-body {
+	.index-body {
 		display: flex;
 		flex-direction: column;
 		min-width: 0;
 		flex: 1;
 	}
 
-	.quick-title {
-		font-size: 0.96rem;
-		font-weight: 800;
-		color: var(--color-brand-950);
+	.index-title {
+		font-size: 0.94rem;
+		font-weight: 700;
+		color: var(--color-neutral-950);
+		line-height: 1.3;
 	}
 
-	.quick-desc {
+	.index-item:hover .index-title {
+		color: var(--color-accent-600);
+	}
+
+	.index-desc {
 		font-size: var(--text-xs);
 		color: var(--color-text-muted);
 		white-space: nowrap;
@@ -572,13 +542,15 @@ const quickLinks = [
 		text-overflow: ellipsis;
 	}
 
-	:global(.quick-arrow) {
-		color: var(--color-neutral-400);
+	:global(.index-arrow) {
+		color: var(--color-text-subtle);
 		flex-shrink: 0;
-		transition: transform var(--duration-fast) var(--ease-out);
+		transition:
+			transform var(--duration-fast) var(--ease-out),
+			color var(--duration-fast) var(--ease-out);
 	}
 
-	.quick-card:hover :global(.quick-arrow) {
+	.index-item:hover :global(.index-arrow) {
 		color: var(--color-accent-600);
 		transform: translateX(3px);
 	}
@@ -587,11 +559,10 @@ const quickLinks = [
 	.pickup-meta-list {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-1);
+		gap: 0.35rem;
 		padding: var(--space-3) var(--space-4);
-		border-radius: var(--radius-sm);
-		background: var(--color-neutral-50);
-		border: 1px solid var(--color-neutral-100);
+		border-left: 2px solid var(--color-border);
+		background: var(--color-bg);
 		font-size: var(--text-sm);
 		color: var(--color-text-body);
 	}
@@ -603,29 +574,25 @@ const quickLinks = [
 	}
 
 	.pickup-meta-item :global(svg) {
-		margin-top: 0.25rem;
-		color: var(--color-brand-700);
+		margin-top: 0.3rem;
+		color: var(--color-text-subtle);
 		flex-shrink: 0;
 	}
 
-	/* News List */
+	/* Open-Ruled Editorial News List */
 	.news-list {
 		list-style: none;
 		padding: 0;
 		margin: 0;
-		background: var(--color-surface);
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-md);
-		box-shadow: var(--shadow-sm);
-		overflow: hidden;
+		border-top: 1px solid var(--color-border);
 	}
 
 	.news-item {
 		display: grid;
-		grid-template-columns: 7.25rem 6rem 1fr;
+		grid-template-columns: 7rem 6.25rem 1fr;
 		align-items: center;
 		gap: var(--space-3) var(--space-4);
-		padding: var(--space-4) var(--space-5);
+		padding: var(--space-4) var(--space-2);
 		border-bottom: 1px solid var(--color-border);
 		transition: background-color var(--duration-fast) var(--ease-out);
 	}
@@ -634,28 +601,25 @@ const quickLinks = [
 		display: none;
 	}
 
-	.news-item:last-child {
-		border-bottom: none;
-	}
-
 	.news-item:hover {
-		background: var(--color-brand-50);
+		background: var(--color-surface);
 	}
 
 	.news-date {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.4rem;
-		font-size: var(--text-sm);
-		font-weight: 700;
+		gap: 0.45rem;
+		font-size: 0.94rem;
+		font-weight: 600;
+		letter-spacing: 0.04em;
 		color: var(--color-text-muted);
 	}
 
 	.news-new-dot {
-		width: 8px;
-		height: 8px;
-		border-radius: var(--radius-full);
-		background: var(--color-accent-500);
+		width: 6px;
+		height: 6px;
+		border-radius: 1px;
+		background: var(--color-accent-600);
 		flex-shrink: 0;
 	}
 
@@ -667,9 +631,9 @@ const quickLinks = [
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: var(--space-2);
-		color: var(--color-text);
-		font-weight: 600;
+		gap: var(--space-3);
+		color: var(--color-neutral-950);
+		font-weight: 500;
 		font-size: 0.96rem;
 		text-decoration: none;
 		min-width: 0;
@@ -677,40 +641,45 @@ const quickLinks = [
 	}
 
 	.news-title:hover {
-		color: var(--color-brand-800);
+		color: var(--color-accent-600);
 		text-decoration: none;
 	}
 
 	:global(.news-arrow) {
-		color: var(--color-neutral-400);
+		color: var(--color-text-subtle);
 		flex-shrink: 0;
+		transition:
+			transform var(--duration-fast) var(--ease-out),
+			color var(--duration-fast) var(--ease-out);
 	}
 
 	.news-item:hover :global(.news-arrow) {
 		color: var(--color-accent-600);
+		transform: translateX(2px);
+	}
+
+	.result-year-label {
+		font-size: 0.95rem;
+		font-weight: 600;
+		letter-spacing: 0.06em;
+		color: var(--color-text-subtle);
 	}
 
 	/* Gallery Preview Cards */
 	.gallery-preview-card {
 		background: var(--color-surface);
 		border: 1px solid var(--color-border);
-		border-radius: var(--radius-md);
+		border-radius: var(--radius-xs);
 		overflow: hidden;
 		text-decoration: none;
 		color: var(--color-text);
 		display: flex;
 		flex-direction: column;
-		box-shadow: var(--shadow-sm);
-		transition:
-			transform var(--duration-base) var(--ease-out),
-			box-shadow var(--duration-base) var(--ease-out),
-			border-color var(--duration-fast) var(--ease-out);
+		transition: border-color var(--duration-fast) var(--ease-out);
 	}
 
 	.gallery-preview-card:hover {
-		transform: translateY(-3px);
-		box-shadow: var(--shadow-md);
-		border-color: var(--color-brand-600);
+		border-color: var(--color-neutral-950);
 		text-decoration: none;
 	}
 
@@ -730,39 +699,36 @@ const quickLinks = [
 	}
 
 	.gallery-preview-media :global(img) {
-		transition: transform 0.4s var(--ease-out);
+		transition: transform 0.5s var(--ease-out);
 	}
 
 	.gallery-preview-card:hover .gallery-preview-media :global(img) {
-		transform: scale(1.04);
+		transform: scale(1.025);
 	}
 
-	.gallery-count-pill {
+	.gallery-count-tag {
 		position: absolute;
-		right: var(--space-3);
-		bottom: var(--space-3);
-		display: inline-flex;
-		align-items: center;
-		gap: 0.3rem;
-		padding: 0.25rem 0.6rem;
-		border-radius: var(--radius-full);
-		background: rgba(4, 25, 48, 0.78);
+		right: 0;
+		bottom: 0;
+		padding: 0.25rem 0.65rem;
+		background: var(--color-brand-950);
 		color: var(--color-white);
-		font-size: var(--text-xs);
-		font-weight: 700;
-		backdrop-filter: blur(4px);
+		font-size: 0.78rem;
+		font-weight: 600;
+		letter-spacing: 0.06em;
 	}
 
 	.gallery-preview-body {
-		padding: var(--space-4) var(--space-5);
+		padding: var(--space-4) var(--space-5) var(--space-5);
 		display: flex;
 		flex-direction: column;
-		gap: 0.25rem;
+		gap: 0.2rem;
 	}
 
 	.gallery-preview-year {
-		font-size: var(--text-xs);
-		font-weight: 700;
+		font-size: 0.85rem;
+		font-weight: 600;
+		letter-spacing: 0.08em;
 		color: var(--color-accent-600);
 	}
 
@@ -770,69 +736,72 @@ const quickLinks = [
 		margin: 0;
 		font-size: var(--text-base);
 		font-weight: 700;
-		color: var(--color-text);
-		line-height: 1.4;
+		color: var(--color-neutral-950);
+		line-height: 1.45;
+		font-feature-settings: "palt" 1;
 	}
 
-	/* Instagram Banner */
-	.ig-banner {
-		background: linear-gradient(125deg, var(--color-brand-950) 0%, var(--color-brand-800) 100%);
-		border-radius: var(--radius-lg);
-		padding: var(--space-8);
+	/* Editorial Full-Width Instagram Spread */
+	.ig-spread {
+		margin-top: var(--space-20);
+		margin-bottom: calc(var(--space-20) * -1);
+		background: var(--color-brand-900);
 		color: var(--color-white);
+		border-top: 1px solid var(--color-brand-950);
+		padding-block: var(--space-16);
+	}
+
+	.ig-spread-grid {
 		display: grid;
-		grid-template-columns: 1.2fr 1fr;
-		gap: var(--space-8);
+		grid-template-columns: 1fr 1.15fr;
+		gap: var(--space-10);
 		align-items: center;
-		box-shadow: var(--shadow-lg);
-		overflow: hidden;
 	}
 
-	.ig-badge {
-		display: inline-flex;
-		align-items: center;
-		gap: var(--space-2);
-		padding: 0.3rem 0.75rem;
-		border-radius: var(--radius-full);
-		background: rgba(255, 255, 255, 0.14);
+	.ig-eyebrow {
+		display: block;
 		font-family: var(--font-display);
-		font-size: var(--text-xs);
-		font-weight: 800;
-		letter-spacing: 0.1em;
-		color: var(--color-white);
+		font-size: 0.84rem;
+		font-weight: 600;
+		letter-spacing: 0.16em;
+		color: rgba(247, 245, 240, 0.65);
+		margin-bottom: var(--space-3);
 	}
 
 	.ig-title {
-		margin: var(--space-3) 0;
-		font-size: var(--text-xl);
-		font-weight: 800;
-		line-height: 1.35;
+		margin: 0 0 var(--space-4);
+		font-size: var(--text-2xl);
+		font-weight: 700;
+		line-height: 1.32;
+		letter-spacing: -0.015em;
+		font-feature-settings: "palt" 1;
 		color: var(--color-white);
 	}
 
 	.ig-text {
-		margin: 0 0 var(--space-5);
+		margin: 0 0 var(--space-6);
 		font-size: var(--text-sm);
-		color: rgba(226, 232, 240, 0.92);
-		line-height: 1.8;
+		color: rgba(247, 245, 240, 0.8);
+		line-height: 1.85;
+		max-width: 44ch;
 	}
 
 	.ig-btn {
-		background: var(--color-white);
-		color: var(--color-brand-950);
-		border-radius: var(--radius-full);
-		padding-inline: var(--space-6);
+		background: transparent;
+		color: var(--color-white);
+		border: 1px solid rgba(247, 245, 240, 0.55);
 	}
 
 	.ig-btn:hover {
-		background: var(--color-accent-50);
-		color: var(--color-accent-700);
+		background: var(--color-white);
+		color: var(--color-brand-950);
+		border-color: var(--color-white);
 	}
 
 	.ig-mosaic {
 		display: grid;
-		grid-template-columns: 1.2fr 1fr;
-		grid-template-rows: 110px 110px;
+		grid-template-columns: 1.25fr 1fr;
+		grid-template-rows: 130px 130px;
 		gap: var(--space-2);
 	}
 
@@ -841,7 +810,7 @@ const quickLinks = [
 		height: 100%;
 		object-fit: cover;
 		object-position: center 22%;
-		border-radius: var(--radius-sm);
+		border-radius: var(--radius-xs);
 		display: block;
 	}
 
@@ -849,39 +818,50 @@ const quickLinks = [
 		grid-row: 1 / 3;
 	}
 
-	@media (max-width: 959px) {
-		.quick-grid {
+	@media (max-width: 979px) {
+		.index-grid {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
 		}
 
-		.ig-banner {
+		.index-item {
+			padding: var(--space-4);
+			border-bottom: 1px solid var(--color-border);
+		}
+
+		.index-item:first-child {
+			padding-left: var(--space-4);
+		}
+
+		.index-item:last-child {
+			padding-right: var(--space-4);
+		}
+
+		.index-item:nth-child(even) {
+			border-right: none;
+		}
+
+		.index-item:nth-last-child(-n + 2) {
+			border-bottom: none;
+		}
+
+		.ig-spread-grid {
 			grid-template-columns: 1fr;
+			gap: var(--space-8);
 		}
 	}
 
 	@media (max-width: 767px) {
-		.quick-strip {
-			margin-top: -1.75rem;
-		}
-
-		.quick-card {
+		.index-item {
 			padding: var(--space-3) var(--space-3);
 			gap: var(--space-2);
 		}
 
-		.quick-icon {
-			width: 36px;
-			height: 36px;
-			border-radius: 10px;
+		.index-item:first-child {
+			padding-left: var(--space-3);
 		}
 
-		.quick-title {
-			font-size: 0.875rem;
-			white-space: nowrap;
-		}
-
-		.quick-desc,
-		:global(.quick-arrow) {
+		.index-desc,
+		:global(.index-arrow) {
 			display: none;
 		}
 
@@ -891,7 +871,7 @@ const quickLinks = [
 				"date badge"
 				"title title";
 			gap: var(--space-2) var(--space-3);
-			padding: var(--space-4);
+			padding: var(--space-4) 0;
 		}
 
 		.news-date {
@@ -907,12 +887,14 @@ const quickLinks = [
 			grid-area: title;
 		}
 
-		.ig-banner {
-			padding: var(--space-6);
+		.ig-spread {
+			margin-top: var(--space-12);
+			margin-bottom: calc(var(--space-12) * -1);
+			padding-block: var(--space-12);
 		}
 
 		.ig-mosaic {
-			grid-template-rows: 88px 88px;
+			grid-template-rows: 96px 96px;
 		}
 	}
 </style>

@@ -14,15 +14,15 @@ export default defineConfig({
 	fonts: [
 		{
 			provider: fontProviders.google(),
-			name: "Noto Sans JP",
+			name: "Zen Kaku Gothic New",
 			cssVariable: "--font-sans",
-			weights: [400, 500, 700, 800],
+			weights: [400, 700, 900],
 		},
 		{
 			provider: fontProviders.google(),
-			name: "Plus Jakarta Sans",
+			name: "Barlow Condensed",
 			cssVariable: "--font-display",
-			weights: [600, 700, 800],
+			weights: [500, 600, 700],
 		},
 	],
 	integrations: [

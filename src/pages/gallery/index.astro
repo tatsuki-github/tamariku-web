@@ -114,34 +114,30 @@ const yearGroups = groupByYearDesc(galleries);
 
 <style>
 	.year-section {
-		margin-bottom: var(--space-10);
+		margin-bottom: var(--space-12);
 	}
 
 	.year-section .section-heading {
 		margin-bottom: var(--space-5);
+		padding-bottom: var(--space-3);
+		border-bottom: 1px solid var(--color-border);
 	}
 
 	.album-card {
 		background: var(--color-surface);
 		border: 1px solid var(--color-border);
-		border-radius: var(--radius-md);
+		border-radius: var(--radius-xs);
 		overflow: hidden;
-		box-shadow: var(--shadow-sm);
 		display: flex;
 		flex-direction: column;
 		height: 100%;
 		text-decoration: none;
 		color: var(--color-text);
-		transition:
-			transform var(--duration-base) var(--ease-out),
-			box-shadow var(--duration-base) var(--ease-out),
-			border-color var(--duration-fast) var(--ease-out);
+		transition: border-color var(--duration-fast) var(--ease-out);
 	}
 
 	.album-card:hover {
-		transform: translateY(-3px);
-		box-shadow: var(--shadow-md);
-		border-color: var(--color-brand-600);
+		border-color: var(--color-neutral-950);
 		text-decoration: none;
 	}
 
@@ -161,11 +157,11 @@ const yearGroups = groupByYearDesc(galleries);
 	}
 
 	.album-thumb :global(img) {
-		transition: transform 0.45s var(--ease-out);
+		transition: transform 0.5s var(--ease-out);
 	}
 
 	.album-card:hover .album-thumb :global(img) {
-		transform: scale(1.04);
+		transform: scale(1.025);
 	}
 
 	.album-placeholder {
@@ -179,18 +175,17 @@ const yearGroups = groupByYearDesc(galleries);
 
 	.album-count {
 		position: absolute;
-		right: var(--space-3);
-		bottom: var(--space-3);
+		right: 0;
+		bottom: 0;
 		display: inline-flex;
 		align-items: center;
 		gap: 0.3rem;
-		padding: 0.28rem 0.7rem;
-		border-radius: var(--radius-full);
-		background: rgba(4, 25, 48, 0.8);
+		padding: 0.25rem 0.65rem;
+		background: var(--color-brand-950);
 		color: var(--color-white);
-		font-size: var(--text-xs);
-		font-weight: 700;
-		backdrop-filter: blur(4px);
+		font-size: 0.78rem;
+		font-weight: 600;
+		letter-spacing: 0.05em;
 	}
 
 	.album-body {
